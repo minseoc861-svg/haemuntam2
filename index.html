@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html data-mode="free" lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해문탐</title>
+<meta name="claude:search" content="상하이·쑤저우 5일 여행의 공식 일정과 자유 시간 일정을 함께 짜는 보드. 날짜별 장소가 사진 카드와 번호 핀 지도로 나오고, 맛집, 디저트, 쇼핑, 술, 휴양, 클럽 추천을 숙소에서 가까운 순으로 골라 일정에 담는다. 흰 바탕에 톤다운 레드의 플랫한 모바일 화면.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c0c0e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="해문탐"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Pretendard";src:url(../haemuntam/font/PretendardVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"SUIT";src:url(../haemuntam/font/SUIT-Bold.woff2) format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:"SUIT";src:url(../haemuntam/font/SUIT-ExtraBold.woff2) format("woff2");font-weight:800 900;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#171313);--ink:light-dark(#2b2321,#efe7e4);--mute:light-dark(#8a7d79,#a89994);
+--red:light-dark(#a3392f,#d46a5f);--soft:light-dark(#f7eeeb,#2c1f1d);--line:light-dark(#ece3df,#2f2725);
+--land:light-dark(#fbf7f5,#1f1a19);--water:light-dark(#dfe8eb,#243034);--card:light-dark(#ffffff,#1e1918)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=free]{color-scheme:dark;--bg:#0c0c0e;--ink:#f3f3f5;--mute:#8f8f99;--red:#b9a5ff;--soft:#1d1a2b;--line:#27272d;--land:#141418;--water:#1c2530;--card:#151518}
+[data-mode=free] .fret{display:none}[data-mode=free] header{border-bottom:1.5px solid var(--line);padding-bottom:14px}
+[data-mode=free] .chip.on,[data-mode=free] .btn:not(.o):not(.g),[data-mode=free] .days button.on b,[data-mode=free] .days button.on span,[data-mode=free] #pickhint,[data-mode=free] .due,[data-mode=free] .ttabs button.on{color:#0c0c0e}
+[data-mode=free] .pin text{fill:#0c0c0e}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"SUIT","Pretendard",sans-serif;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{padding:18px 0 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+header h1{font-size:clamp(24px,6.2vw,34px)}header h1 small{font-size:13px;font-weight:500;color:var(--mute);font-family:"Pretendard",sans-serif;margin-left:4px;letter-spacing:0}
+header p{color:var(--mute);font-size:13px;margin-top:2px}
+#qrfull{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto}#qrpg{min-height:100%;display:grid;align-content:center;justify-items:center;gap:8px;color:#333}
+#qrfull img{width:100%;max-height:100vh;object-fit:contain;display:block}#qrfull canvas{width:100%;height:auto;display:block}
+#qrx{position:fixed;top:10px;right:10px;z-index:1;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:8px 14px;font-size:13px}
+.fslots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fslot{border:1.5px solid var(--line);border-radius:12px;padding:12px 10px;display:grid;gap:8px;text-align:center;-webkit-touch-callout:none;user-select:none}
+.fslot .fl{font:800 15px/1.2 "SUIT","Pretendard",sans-serif;white-space:nowrap}.fslot small{color:var(--mute);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fslot .btn{width:100%;min-height:52px}.fslot .row{margin-top:0}.fslot .row .btn{min-height:40px;flex:1;padding:4px}
+#dday{display:none;flex:none;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;border-radius:99px}
+.fret{height:10px;margin-top:14px;background:var(--red);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 9h19V1H5v5h9V4H8' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 9h19V1H5v5h9V4H8' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x;opacity:.55}
+section{display:none;padding-top:16px}section.on{display:block}
+.days{display:flex;gap:8px}
+.days button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 2px 7px;min-height:52px;text-align:center;transition:background .2s,border-color .2s,transform .12s}
+.days b{display:block;font:800 19px/1.1 "SUIT","Pretendard",sans-serif;color:var(--red);transition:color .2s}
+.days span{font-size:11px;color:var(--mute);transition:color .2s}
+.days button.on{background:var(--red);border-color:var(--red)}
+.days button.on b,.days button.on span{color:#fff}
+button:active,.tap:active{transform:scale(.96)}
+.daytitle{margin:14px 0 10px}
+.daytitle h3{font-size:20px}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;background:var(--land);border:1.5px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:auto}
+.picking .mapbox{border-color:var(--red);cursor:crosshair}
+#pickhint{position:absolute;left:0;right:0;top:0;background:var(--red);color:#fff;font-size:14px;padding:8px;text-align:center}
+.list{list-style:none;margin-top:12px;display:grid;gap:10px}
+.it{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px}
+.it .ph{width:84px;height:84px;border-radius:9px;object-fit:cover;background:var(--soft);display:grid;place-items:center;color:var(--red)}
+.it .body{background:none;border:0;text-align:left;padding:2px 0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.it .tm{font-size:13px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
+.it h4{font-size:16px;font-weight:600;line-height:1.3}
+.it .memo{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini{position:relative;display:block;width:64px;height:64px;border-radius:9px;overflow:hidden;border:1.5px solid var(--line);background:var(--land);transition:transform .12s}
+.mini svg{display:block;width:100%;height:100%}
+.plus{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--red);background:none;color:var(--red);display:grid;place-items:center}
+.add{width:100%;margin-top:12px;min-height:52px;border:1.5px dashed var(--red);background:none;color:var(--red);border-radius:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.empty{color:var(--mute);padding:26px 0;text-align:center;font-size:14px}
+#sync{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:var(--mute);margin-top:12px}
+#sync i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+#sync.live i{background:#3a9a5c}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;min-height:38px;transition:background .2s,color .2s,border-color .2s}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{border:0;background:none;padding:7px 14px;font-size:13px;min-height:36px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.it .top{grid-column:1/-1;display:block}.it .top img{width:100%;height:118px;object-fit:cover;border-radius:9px;display:block}.it a.go2{display:block;text-decoration:none;color:inherit}.it.sp{grid-template-columns:1fr auto;animation:none!important}.tg{font-size:11px;font-weight:500;line-height:1;font-style:normal;display:inline-block;color:var(--red);border:1.5px solid var(--line);border-radius:99px;padding:2px 7px;vertical-align:2px;white-space:nowrap}.pr{display:block;font-size:12px;font-weight:600;margin-top:2px}.calc{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.calc input{width:100%;min-width:0;font-size:20px;font-weight:600;font-family:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:inherit}.calc output{font-size:20px;font-weight:700;text-align:right}.ratel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:10px}.ratel input{width:72px;font-size:13px;font-family:inherit;padding:4px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.dist{font-size:12px;color:var(--red);font-weight:600}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--red);background:var(--red);color:#fff;font-size:15px;font-weight:500;text-decoration:none}
+.btn.o{background:transparent;color:var(--red)}
+.btn.g{border-color:var(--line);background:transparent;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sheet{position:fixed;inset:0;background:rgba(30,20,18,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet form{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto}
+.sheet .panel{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px 22px;max-height:86vh;overflow:auto}
+.nlist{list-style:none;display:grid;gap:8px;margin:10px 0 14px;padding:0}
+.nlist li{background:var(--card);border:1.5px solid var(--line);border-radius:12px}.nlist a.go2{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:6px;text-decoration:none;color:inherit}
+.nlist img,.nlist .noimg{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.nlist b{display:block;font-size:15px;font-weight:600}.nlist small{color:var(--mute);font-size:12px}.nlist .tag{color:var(--red);font-size:12px;font-weight:600}
+.nlist .go{font-size:13px;padding:8px 10px;border:1.5px solid var(--line);border-radius:99px}
+.hint{display:inline-block;margin-top:4px;font-size:12px;color:var(--red);font-weight:600}
+.sheet h3{font-size:19px;margin-bottom:6px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.in{width:100%;font-size:16px;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+textarea.in{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sheet .row .btn{flex:1}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card);overflow:hidden}
+.card h3{font-size:17px;margin-bottom:8px}
+.mute{color:var(--mute);font-size:13px}
+.fl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 0}
+.fl+.fl{border-top:1px dashed var(--line)}
+.fl b{display:block;font:800 26px/1 "SUIT","Pretendard",sans-serif}
+.fl small{color:var(--mute);font-size:12px}
+.fl .mid{text-align:center;color:var(--red);font-size:12px;font-weight:600}
+.fl .mid svg{display:block;margin:2px auto}
+.fl>div:last-child{text-align:right}
+.hotel img{display:block;width:calc(100% + 28px);max-width:none;margin:-14px -14px 12px;height:150px;object-fit:cover}
+.addr{background:var(--soft);border-radius:10px;padding:12px;margin:8px 0;font:800 clamp(22px,6.4vw,30px)/1.3 "SUIT","Pretendard",sans-serif;text-align:center;word-break:keep-all}
+.vid{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 9px 3px 7px;border:1.5px solid var(--line);border-radius:99px;font-size:12px;color:var(--red,#a3392f);text-decoration:none}.vid svg{width:10px;height:10px}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.apps a{text-decoration:none;color:var(--ink);text-align:center;font-size:12px;display:block}
+.apps i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 5px;border-radius:14px;color:#fff;font:normal 600 20px "Pretendard",sans-serif}
+.qrbox{text-align:center}
+.qrbox img{width:min(76vw,300px);height:auto;background:#fff;padding:10px;border-radius:10px;border:1.5px solid var(--line)}
+.chk label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);font-size:15px;transition:color .2s}
+.chk label:last-child{border:0}
+.chk input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.chk .prov{margin-left:auto;font-size:11px;color:var(--red);flex:none}
+.chk .done{color:var(--mute);text-decoration:line-through}
+.due{float:right;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.deliv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.deliv div{border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:13px}
+.deliv b{display:block;font:800 19px/1.2 "SUIT","Pretendard",sans-serif;color:var(--red)}.deliv small{display:block;color:var(--mute);font-size:11px}
+.tline{font-size:13px;margin-top:6px}.tline b{display:inline-block;min-width:34px;color:var(--red)}
+.fold{border-top:1.5px solid var(--line);padding:2px 0}.fold summary{font-size:14px;font-weight:600;padding:10px 0;cursor:pointer;color:var(--red)}
+.fold[open]{padding-bottom:10px}
+.topics{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.topics li{border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:12px;color:var(--mute)}.topics b{display:block;color:var(--ink);font-size:13px}
+.tform{display:grid;gap:0;margin-top:10px;border:1.5px solid var(--red);border-radius:12px;overflow:hidden;background:var(--card)}
+.ttitle{border:0;outline:0;background:none;color:inherit;font-size:19px;font-weight:700;font-family:inherit;padding:12px 12px 6px;width:100%}
+.tbar{display:flex;gap:6px;padding:4px 10px 8px;border-bottom:1.5px solid var(--line);overflow-x:auto}
+.tbar button,.tbar label{flex:none;border:1.5px solid var(--line);background:none;color:var(--mute);font-size:12px;font-family:inherit;padding:5px 10px;border-radius:8px;min-height:30px;display:inline-flex;align-items:center}
+.tbody{border:0;outline:0;background:none;color:inherit;font-size:15px;font-family:inherit;line-height:1.6;padding:10px 12px;min-height:150px;width:100%;resize:none;display:block}
+.tfoot{display:flex;gap:6px;align-items:center;padding:8px 10px;border-top:1.5px solid var(--line);background:var(--bg)}
+.tfoot select{font-size:13px;font-family:inherit;padding:6px 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:inherit;max-width:86px}
+.tfoot .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.ttabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.ttabs button{border:0;border-right:1.5px solid var(--line);background:none;color:var(--mute);font-size:13px;font-family:inherit;padding:9px 0;min-height:44px;line-height:1.2}
+.ttabs button:last-child{border-right:0}.ttabs button.on{background:var(--red);color:#fff;font-weight:700}.ttabs small{display:block;font-size:10px;opacity:.8}
+.tlist .tt{font-size:17px;font-weight:700;margin-bottom:4px}.tlist .tx h5{font-size:15px;font-weight:700;margin:8px 0 2px}
+.tlist .tx ul{margin:2px 0;padding-left:18px}.tlist .tx p{margin:0;min-height:.6em}
+.tlist .ck{display:flex;gap:8px;align-items:flex-start;background:none;border:0;color:inherit;font-size:15px;font-family:inherit;text-align:left;padding:3px 0;width:100%}
+.tlist .ck i{flex:none;width:18px;height:18px;border:1.5px solid var(--red);border-radius:5px;margin-top:3px}.tlist .ck.on i{background:var(--red)}.tlist .ck.on span{text-decoration:line-through;color:var(--mute)}
+#t-prev{padding:0 12px 10px}
+#t-prev{display:flex;gap:8px;align-items:center}#t-prev img{width:84px;height:84px;object-fit:cover;border-radius:9px}
+.tlist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.tlist>li{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.tlist>li.pin{border-color:var(--red)}
+.tlist .hd{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-bottom:6px}
+.tlist .hd b{color:var(--ink);font-size:13px}.tlist .kd{color:var(--red);font-weight:600}.tlist .pn{margin-left:auto;color:var(--red);font-weight:600}
+.tlist .tx{font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.tlist .im{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:9px;margin-top:8px}
+.tlist .mt{font-size:12px;color:var(--mute);margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tlist .mt button{border:1.5px solid var(--line);background:none;color:var(--mute);font-size:12px;padding:5px 10px;border-radius:99px;min-height:32px}
+.tlist .mt .hb{display:inline-flex;gap:4px;align-items:center}.tlist .mt .hb.on{border-color:var(--red);color:var(--red);font-weight:600}
+.tlist .mt .hb svg{width:14px;height:14px}.tlist .mt .hb.on svg{fill:var(--red)}
+.tlist .cm{margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line);display:grid;gap:5px;font-size:13px}
+.tlist .cm b{color:var(--red);font-weight:600;margin-right:6px}
+.tlist .cf{display:flex;gap:6px;margin-top:6px}.tlist .cf input{flex:1;min-width:0;font-size:14px;padding:8px}.tlist .cf button{min-height:38px;padding:4px 12px}
+.sos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sos a{border:1.5px solid var(--red);border-radius:12px;padding:10px 4px;text-align:center;text-decoration:none;color:var(--red);font-size:12px}
+.sos b{display:block;font:800 24px/1.1 "SUIT","Pretendard",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border:0}
+.phr .c{font:600 20px "SUIT","Pretendard",sans-serif}
+#phr{list-style:none;padding:0;margin-top:10px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;border-top:1.5px solid var(--line)}#phr li{position:relative;padding:10px 52px 10px 2px;border-bottom:1px solid var(--line)}#phr .k{font-size:14px;font-weight:600}#phr .c{display:block;font-size:21px;font-weight:700;margin:2px 0}#phr .p{font-size:13px;color:var(--red)}#phr .say{background:none;position:absolute;right:4px;top:50%;margin-top:-20px;width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:99px;color:var(--red)}#phr .say svg{width:20px;height:20px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1.5px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:11px;color:var(--mute);min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s}
+nav svg{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+nav button.on{color:var(--red);font-weight:600}
+nav button.on svg{transform:translateY(-2px) scale(1.12)}
+@media(prefers-reduced-motion:no-preference){
+ section.on{animation:rise .28s ease-out}
+ @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+ .list>li{animation:in .34s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms)}
+ @keyframes in{from{opacity:0;transform:translateY(14px)}}
+ .route{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s .15s ease-out forwards}
+ @keyframes draw{to{stroke-dashoffset:0}}
+ .pin{transform-box:fill-box;transform-origin:center;animation:pop .4s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.2s + var(--i,0)*90ms)}
+ @keyframes pop{from{opacity:0;transform:scale(.2)}}
+ .lbl{animation:fade .3s both;animation-delay:calc(.45s + var(--i,0)*90ms)}
+ @keyframes fade{from{opacity:0}}
+ .sheet{animation:fade .18s}
+ .sheet form{animation:up .26s cubic-bezier(.2,.8,.3,1)}
+ @keyframes up{from{transform:translateY(60px);opacity:.5}}
+ .daytitle h3{animation:fade .3s}
+ .fl .mid svg{animation:fly 2.6s ease-in-out infinite}
+ @keyframes fly{50%{transform:translateX(6px)}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><h1>해문탐 <small>상하이 자유 일정</small></h1><p>2026.12.19 – 12.23</p></div><span id="dday"></span></div>
+</div><div class="fret"></div></header>
+
+<main class="wrap">
+<section id="s-plan" class="on">
+  <div class="days" id="days"></div>
+  <div class="daytitle"><h3 id="dtitle"></h3></div>
+  <div class="mapbox" id="mapbox">
+    <svg id="map" viewBox="0 0 1000 620" role="img" aria-label="오늘 동선 지도"></svg>
+    <div id="pickhint" hidden>지도에서 위치를 눌러줘</div>
+  </div>
+  <ol class="list" id="list"></ol>
+  <button class="add" id="addbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>일정 추가</button>
+  <p id="sync"><i></i><span>불러오는 중</span></p>
+</section>
+
+<section id="s-find">
+  <div class="chips" id="cats"></div>
+  <div class="seg"><button class="on" data-sort="rank">인기순</button><button data-sort="near">숙소에서 가까운순</button></div>
+  <p class="note" id="catnote"></p>
+  <ol class="list" id="spots"></ol>
+</section>
+
+<section id="s-qr">
+  <div class="card"><h3>내 파일</h3>
+    <div class="fslots" id="fslots"></div>
+    <input id="ffile" type="file" accept="image/*,application/pdf" hidden>
+    <p class="note" id="fnote">이 폰에만 저장돼. 꾹 누르면 지울 수 있어.</p>
+  </div>
+  <div class="card"><h3>위안 → 원</h3>
+    <div class="calc"><input id="c-y" type="number" inputmode="decimal" placeholder="위안" aria-label="위안"><span>=</span><output id="c-w">0원</output></div>
+    <label class="ratel">1위안 = <input id="c-r" type="number" inputmode="decimal" aria-label="환율"> 원 <span>(대략, 고칠 수 있어)</span></label>
+  </div>
+</section>
+
+<section id="s-info">
+  <div class="card">
+    <div class="fl"><div><b>11:10</b><small>12.19 토 · 인천 T2</small></div><div class="mid">KE887<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>2시간 25분</div><div><b>12:35</b><small>푸동 T1</small></div></div>
+    <div class="fl"><div><b>14:00</b><small>12.23 수 · 푸동 T1</small></div><div class="mid">KE888<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>2시간 10분</div><div><b>17:10</b><small>인천 T2</small></div></div>
+    <div class="row"><a class="btn o" style="flex:1" href="https://www.koreanair.com/">모바일 체크인</a></div>
+  </div>
+  <div class="card hotel">
+    <img src="../haemuntam/img/hotel.jpg" alt="숙소 외관">
+    <h3>골든튤립 번드 뉴아시아</h3>
+    <p class="mute">택시 기사에게 보여주기</p>
+    <div class="addr">新亚大酒店<br>天潼路422号</div>
+    <div class="row">
+      <a class="btn" style="flex:1" id="hotelmap" href="#">지도</a>
+      <a class="btn o" style="flex:1" href="tel:+862163242210">전화</a>
+      <button class="btn g" style="flex:1" id="cpaddr">주소 복사</button>
+    </div>
+    <p class="note">+86-21-6324-2210</p>
+  </div>
+  <div class="card"><h3>필수 앱</h3><div class="apps" id="applist"></div><p class="note">깔려 있으면 열기, 없으면 설치가 떠. 한국에서 미리 가입해둬.</p></div>
+</section>
+
+<section id="s-prep">
+  <div class="card"><h3>긴급</h3>
+    <div class="sos"><a href="tel:110"><b>110</b>경찰</a><a href="tel:120"><b>120</b>구급차</a><a href="tel:+82232100404"><b>영사</b>콜센터</a></div>
+    <p class="note">영사콜센터 +82-2-3210-0404 · 지정 병원 Jiahui International Hospital</p>
+  </div>
+  <div class="card chk"><h3>준비물</h3><div id="packlist"></div></div>
+  <div class="card phr"><h3>보여주는 회화</h3><div class="chips" id="phc"></div><ul id="phr"></ul></div>
+  <p class="note" style="font-size:11px;text-align:center">찾기 사진: 위키미디어 공용</p>
+</section>
+</main>
+
+<nav id="nav"></nav>
+
+<div class="sheet" id="near" hidden>
+  <div class="panel">
+    <h3 id="n-title"></h3>
+    <p class="note" id="n-sub"></p>
+    <ul class="nlist" id="n-list"></ul>
+    <div class="row"><button type="button" class="btn g" id="n-close">닫기</button><button type="button" class="btn o" id="n-edit">일정 수정</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <form id="form">
+    <h3 id="ftitle">일정 추가</h3>
+    <label class="f" for="f-title">할 일</label>
+    <input id="f-title" class="in" required placeholder="와이탄 야경 보기">
+    <div class="two">
+      <div><label class="f" for="f-day">날짜</label><select id="f-day" class="in"></select></div>
+      <div><label class="f" for="f-time">시간</label><input id="f-time" class="in" type="time"></div>
+    </div>
+    <label class="f" for="f-place">장소</label>
+    <div class="two" style="grid-template-columns:minmax(0,1fr) auto"><select id="f-place" class="in"></select><button type="button" class="btn g" id="f-pick">지도에서 찍기</button></div>
+    <label class="f" for="f-memo">메모</label>
+    <textarea id="f-memo" class="in"></textarea>
+    <div class="row">
+      <button type="button" class="btn g" id="f-cancel">취소</button>
+      <button type="button" class="btn o" id="f-del" hidden>삭제</button>
+      <button type="submit" class="btn">저장</button>
+    </div>
+    <p class="note" id="f-err"></p>
+  </form>
+</div>
+
+<script>try{if(!localStorage.getItem("sh_items_free_v1"))localStorage.setItem("sh_items_free_v1","[{\"day\": 1, \"time\": \"05:45\", \"title\": \"학교 집합\", \"memo\": \"노천극장 주차장\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d1a\"}, {\"day\": 1, \"time\": \"08:00\", \"title\": \"인천공항 T2 미팅\", \"memo\": \"수하물 · 출국심사\", \"place\": \"icn\", \"lng\": null, \"lat\": null, \"id\": \"d1b\"}, {\"day\": 1, \"time\": \"11:10\", \"title\": \"KE887 인천 출발\", \"memo\": \"2시간 25분 비행\", \"place\": \"icn\", \"lng\": null, \"lat\": null, \"id\": \"d1c\"}, {\"day\": 1, \"time\": \"12:35\", \"title\": \"푸동공항 도착\", \"memo\": \"입국 · 현지 가이드 미팅\", \"place\": \"pvg\", \"lng\": null, \"lat\": null, \"id\": \"d1d\"}, {\"day\": 1, \"time\": \"13:30\", \"title\": \"점심 린얼호\", \"memo\": \"광둥요리\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d1e\"}, {\"day\": 1, \"time\": \"15:00\", \"title\": \"우캉루 · 우캉맨션\", \"memo\": \"\", \"place\": \"wukang\", \"lng\": null, \"lat\": null, \"id\": \"d1f\"}, {\"day\": 1, \"time\": \"16:30\", \"title\": \"판룽톈디 수향마을\", \"memo\": \"\", \"place\": \"panlong\", \"lng\": null, \"lat\": null, \"id\": \"d1g\"}, {\"day\": 1, \"time\": \"18:30\", \"title\": \"저녁 홍교희란거\", \"memo\": \"상하이요리\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d1h\"}, {\"day\": 1, \"time\": \"20:30\", \"title\": \"호텔 휴식\", \"memo\": \"\", \"place\": \"hotel\", \"lng\": null, \"lat\": null, \"id\": \"d1i\"}, {\"day\": 2, \"time\": \"09:00\", \"title\": \"훙커우공원 · 매헌기념관\", \"memo\": \"윤봉길 의사 의거 현장\", \"place\": \"hongkou\", \"lng\": null, \"lat\": null, \"id\": \"d2a\"}, {\"day\": 2, \"time\": \"11:00\", \"title\": \"유대인 난민박물관\", \"memo\": \"\", \"place\": \"jewish\", \"lng\": null, \"lat\": null, \"id\": \"d2b\"}, {\"day\": 2, \"time\": \"12:30\", \"title\": \"점심 훠궈\", \"memo\": \"1인 1팟 무제한 샤브샤브\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d2c\"}, {\"day\": 2, \"time\": \"15:00\", \"title\": \"난징루\", \"memo\": \"석식 자유식\", \"place\": \"nanjing\", \"lng\": null, \"lat\": null, \"id\": \"d2d\"}, {\"day\": 2, \"time\": \"19:00\", \"title\": \"와이탄 야경\", \"memo\": \"\", \"place\": \"bund\", \"lng\": null, \"lat\": null, \"id\": \"d2e\"}, {\"day\": 2, \"time\": \"20:00\", \"title\": \"황푸강 유람선\", \"memo\": \"\", \"place\": \"cruise\", \"lng\": null, \"lat\": null, \"id\": \"d2f\"}, {\"day\": 2, \"time\": \"21:30\", \"title\": \"호텔 휴식\", \"memo\": \"\", \"place\": \"hotel\", \"lng\": null, \"lat\": null, \"id\": \"d2g\"}, {\"day\": 3, \"time\": \"09:30\", \"title\": \"상하이대학교 방문\", \"memo\": \"\", \"place\": \"shu\", \"lng\": null, \"lat\": null, \"id\": \"d3a\"}, {\"day\": 3, \"time\": \"11:30\", \"title\": \"대한민국 임시정부 청사\", \"memo\": \"\", \"place\": \"kpg\", \"lng\": null, \"lat\": null, \"id\": \"d3b\"}, {\"day\": 3, \"time\": \"12:30\", \"title\": \"신톈디\", \"memo\": \"중식 자유식\", \"place\": \"xintiandi\", \"lng\": null, \"lat\": null, \"id\": \"d3c\"}, {\"day\": 3, \"time\": \"\", \"title\": \"공연 관람\", \"memo\": \"\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d3d\"}, {\"day\": 3, \"time\": \"18:30\", \"title\": \"저녁 무제한 삼겹살\", \"memo\": \"\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d3e\"}, {\"day\": 3, \"time\": \"21:00\", \"title\": \"호텔 휴식\", \"memo\": \"\", \"place\": \"hotel\", \"lng\": null, \"lat\": null, \"id\": \"d3f\"}, {\"day\": 4, \"time\": \"08:30\", \"title\": \"쑤저우 이동\", \"memo\": \"버스 1시간 30분\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d4a\"}, {\"day\": 4, \"time\": \"10:00\", \"title\": \"핑장루\", \"memo\": \"\", \"place\": \"pingjiang\", \"lng\": null, \"lat\": null, \"id\": \"d4b\"}, {\"day\": 4, \"time\": \"11:00\", \"title\": \"운하 유람선\", \"memo\": \"\", \"place\": \"canal\", \"lng\": null, \"lat\": null, \"id\": \"d4c\"}, {\"day\": 4, \"time\": \"12:30\", \"title\": \"유원\", \"memo\": \"중식 자유식\", \"place\": \"liuyuan\", \"lng\": null, \"lat\": null, \"id\": \"d4d\"}, {\"day\": 4, \"time\": \"15:00\", \"title\": \"반문\", \"memo\": \"\", \"place\": \"panmen\", \"lng\": null, \"lat\": null, \"id\": \"d4e\"}, {\"day\": 4, \"time\": \"17:00\", \"title\": \"저녁 소만호태오\", \"memo\": \"쑤저우요리\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d4f\"}, {\"day\": 4, \"time\": \"18:30\", \"title\": \"상하이 복귀\", \"memo\": \"1시간 30분\", \"place\": null, \"lng\": null, \"lat\": null, \"id\": \"d4g\"}, {\"day\": 5, \"time\": \"08:30\", \"title\": \"상하이 타워 전망대\", \"memo\": \"\", \"place\": \"tower\", \"lng\": null, \"lat\": null, \"id\": \"d5a\"}, {\"day\": 5, \"time\": \"10:00\", \"title\": \"푸동공항 이동\", \"memo\": \"1시간\", \"place\": \"pvg\", \"lng\": null, \"lat\": null, \"id\": \"d5b\"}, {\"day\": 5, \"time\": \"14:00\", \"title\": \"KE888 푸동 출발\", \"memo\": \"2시간 10분\", \"place\": \"pvg\", \"lng\": null, \"lat\": null, \"id\": \"d5c\"}, {\"day\": 5, \"time\": \"17:10\", \"title\": \"인천 T2 도착\", \"memo\": \"\", \"place\": \"icn\", \"lng\": null, \"lat\": null, \"id\": \"d5d\"}]")}catch(e){}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+// 공유 저장소: 파이어베이스 실시간 DB (로그인 없이 읽고 쓰기)
+(()=>{const FB="https://haemuntam-default-rtdb.asia-southeast1.firebasedatabase.app/free";
+const ok=r=>{if(!r.ok)throw new Error('db '+r.status)};
+const dig=(o,ks,v,merge)=>{for(let i=0;i<ks.length-1;i++){if(typeof o[ks[i]]!=='object'||!o[ks[i]])o[ks[i]]={};o=o[ks[i]]}
+ const k=ks[ks.length-1];if(v===null)delete o[k];else if(merge&&typeof v==='object'&&typeof o[k]==='object'&&o[k])Object.assign(o[k],v);else o[k]=v};
+const db={doc:p=>({set:d=>fetch(FB+'/'+p+'.json',{method:'PUT',body:JSON.stringify(d)}).then(ok),delete:()=>fetch(FB+'/'+p+'.json',{method:'DELETE'}).then(ok)}),
+ collection:c=>({onSnapshot(cb,err){let data={},got=false;const es=new EventSource(FB+'/'+c+'.json');
+  const emit=()=>cb({docs:Object.keys(data).filter(k=>data[k]&&typeof data[k]==='object').map(id=>({id,data:()=>data[id]}))});
+  const on=merge=>e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}got=true;const ks=m.path.split('/').filter(Boolean);
+   if(!ks.length){if(merge)for(const k in(m.data||{}))dig(data,[k],m.data[k]);else data=m.data||{}}else dig(data,ks,m.data,merge);emit()};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  es.addEventListener('cancel',()=>{es.close();err&&err()});es.addEventListener('auth_revoked',()=>{es.close();err&&err()});
+  es.onerror=()=>{if(!got){es.close();err&&err()}};return()=>es.close()}})};
+window.claude={use:async n=>n==='db'?db:null}})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=[
+ {d:'2026-12-19',w:'토',t:'첫 인상으로 읽는 상하이',v:'sh'},
+ {d:'2026-12-20',w:'일',t:'기억하는 도시',v:'sh'},
+ {d:'2026-12-21',w:'월',t:'도시를 다시 쓰다',v:'sh'},
+ {d:'2026-12-22',w:'화',t:'쑤저우에서 찾는 강남문화',v:'sz'},
+ {d:'2026-12-23',w:'수',t:'탐방에서 제안으로',v:'sh'}];
+// k 이름, c 가오더에 넘길 이름, x/y 대략 좌표(WGS84), p 사진
+const P={
+ icn:{k:'인천공항 T2',p:'plane'},
+ pvg:{k:'푸동공항 T1',c:'上海浦东国际机场',x:121.801,y:31.15,v:'sh',p:'plane'},
+ hotel:{k:'숙소 (골든튤립 뉴아시아)',c:'新亚大酒店',g:[121.4845,31.2446],x:121.483,y:31.2447,v:'sh',p:'hotel'},
+ wukang:{k:'우캉루 · 우캉맨션',c:'武康大楼',x:121.4371,y:31.2047,v:'sh',p:'wukang'},
+ panlong:{k:'판룽톈디',c:'蟠龙天地',x:121.298,y:31.183,v:'sh',p:'panlong'},
+ hongkou:{k:'훙커우공원 · 매헌기념관',c:'鲁迅公园',x:121.4797,y:31.2735,v:'sh',p:'hongkou'},
+ jewish:{k:'유대인 난민박물관',c:'上海犹太难民纪念馆',x:121.5082,y:31.2563,v:'sh',p:'jewish'},
+ nanjing:{k:'난징루',c:'南京路步行街',x:121.4775,y:31.2361,v:'sh',p:'nanjing'},
+ bund:{k:'와이탄',c:'外滩',x:121.49,y:31.2397,v:'sh',p:'bund'},
+ cruise:{k:'황푸강 유람선',c:'十六铺码头',x:121.4985,y:31.2289,v:'sh',p:'cruise'},
+ shu:{k:'상하이대학교',c:'上海大学',x:121.4524,y:31.2764,v:'sh',p:'shu'},
+ kpg:{k:'대한민국 임시정부 청사',c:'大韩民国临时政府旧址',x:121.4742,y:31.2196,v:'sh',p:'kpg'},
+ xintiandi:{k:'신톈디',c:'新天地',x:121.4752,y:31.2193,v:'sh',p:'xintiandi'},
+ tower:{k:'상하이 타워 전망대',c:'上海中心大厦',x:121.5058,y:31.2335,v:'sh',p:'tower'},
+ yuyuan:{k:'예원',c:'豫园',x:121.4921,y:31.2272,v:'sh'},
+ tianzifang:{k:'톈쯔팡',c:'田子坊',x:121.4693,y:31.2087,v:'sh'},
+ pingjiang:{k:'핑장루',c:'平江路',x:120.631,y:31.316,v:'sz',p:'pingjiang'},
+ canal:{k:'운하 유람선',c:'苏州古运河游船',x:120.617,y:31.295,v:'sz',p:'canal'},
+ liuyuan:{k:'유원 (정원)',c:'留园',x:120.5912,y:31.3178,v:'sz',p:'liuyuan'},
+ panmen:{k:'반문',c:'盘门',x:120.6118,y:31.2899,v:'sz',p:'panmen'},
+ zhuozheng:{k:'졸정원',c:'拙政园',x:120.6264,y:31.3268,v:'sz'},
+ shantang:{k:'산탕제',c:'山塘街',x:120.6045,y:31.3175,v:'sz'}};
+const IMGID={d1e:'m_linerhao',d1h:'m_hongqiao',d2c:'m_hotpot',d3d:'show',d3e:'m_pork',d4f:'m_suzhou'};
+const VIEW={sh:{x0:121.27,x1:121.84,y0:31.11,y1:31.30,name:'상하이'},sz:{x0:120.57,x1:120.66,y0:31.278,y1:31.336,name:'쑤저우'}};
+const GEO={sh:{water:[
+ {w:14,p:[[121.44,31.13],[121.455,31.165],[121.47,31.193],[121.495,31.21],[121.505,31.224],[121.498,31.235],[121.494,31.242],[121.503,31.249],[121.52,31.252],[121.54,31.262],[121.553,31.285],[121.558,31.31]]},
+ {w:6,p:[[121.36,31.225],[121.40,31.236],[121.43,31.247],[121.455,31.243],[121.475,31.244],[121.492,31.243]]},
+ {w:5,p:[[121.28,31.185],[121.33,31.19],[121.40,31.18],[121.44,31.15]]}],
+ sea:[[121.9,31.34],[121.74,31.34],[121.80,31.22],[121.825,31.16],[121.82,31.05],[121.9,31.05]],
+ labels:[[121.535,31.205,'푸동'],[121.43,31.255,'징안'],[121.33,31.16,'칭푸']]},
+ sz:{water:[{w:9,p:[[120.604,31.333],[120.638,31.333],[120.64,31.30],[120.63,31.287],[120.602,31.288],[120.601,31.31],[120.604,31.333]]},
+ {w:7,p:[[120.57,31.296],[120.60,31.293],[120.63,31.286],[120.66,31.282]]},
+ {w:4,p:[[120.585,31.322],[120.60,31.322],[120.604,31.325]]}],sea:null,labels:[[120.62,31.312,'구시가지']]}};
+const CO=Math.cos(31.2*Math.PI/180);
+const proj=(B,W,H)=>(x,y)=>{const kx=W/(B.x1-B.x0),ky=kx/CO;return[W/2+(x-(B.x0+B.x1)/2)*kx,H/2-(y-(B.y0+B.y1)/2)*ky]};
+const box=(cx,cy,hw,W,H)=>({x0:cx-hw,x1:cx+hw,y0:cy-hw*H*CO/W,y1:cy+hw*H*CO/W});
+const geoSvg=(v,pr,k)=>{const g=GEO[v],d=pts=>pts.map((p,i)=>(i?'L':'M')+pr(p[0],p[1]).map(n=>n.toFixed(1)).join(' ')).join('');
+ return (g.sea?`<path d="${d(g.sea)}Z" fill="var(--water)"/>`:'')+g.water.map(w=>`<path d="${d(w.p)}" fill="none" stroke="var(--water)" stroke-width="${w.w*k}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')};
+const mini=(lng,lat,v,n)=>{const W=64,H=64,pr=proj(box(lng,lat+(v==='sz'?.002:.004),v==='sz'?.016:.034,W,H),W,H),[x,y]=pr(lng,lat);
+ return `<svg viewBox="0 0 64 64" aria-hidden="true">${geoSvg(v,pr,.55)}<path d="M${x} ${y}c-7-9-10-13-10-17a10 10 0 0 1 20 0c0 4-3 8-10 17z" fill="var(--red)"/>${n?`<text x="${x}" y="${y-13}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${n}</text>`:`<circle cx="${x}" cy="${y-17}" r="3.5" fill="#fff"/>`}</svg>`};
+// WGS84 → GCJ-02 (가오더 좌표계)
+const gcj=(lng,lat)=>{const a=6378245,ee=0.00669342162296594323,PI=Math.PI,x=lng-105,y=lat-35;
+ let dLat=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x))+(20*Math.sin(6*x*PI)+20*Math.sin(2*x*PI))*2/3+(20*Math.sin(y*PI)+40*Math.sin(y/3*PI))*2/3+(160*Math.sin(y/12*PI)+320*Math.sin(y*PI/30))*2/3;
+ let dLng=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x))+(20*Math.sin(6*x*PI)+20*Math.sin(2*x*PI))*2/3+(20*Math.sin(x*PI)+40*Math.sin(x/3*PI))*2/3+(150*Math.sin(x/12*PI)+300*Math.sin(x/30*PI))*2/3;
+ const r=lat/180*PI;let m=Math.sin(r);m=1-ee*m*m;const sm=Math.sqrt(m);
+ dLat=dLat*180/((a*(1-ee))/(m*sm)*PI);dLng=dLng*180/(a/sm*Math.cos(r)*PI);return[lng+dLng,lat+dLat]};
+const mk=(lng,lat,name,G)=>{const[g,h]=G||gcj(lng,lat);return 'https://uri.amap.com/marker?position='+g.toFixed(6)+','+h.toFixed(6)+'&name='+encodeURIComponent(name)+'&coordinate=gaode&callnative=1'};
+const ICON={clock:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ food:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0zM9 3c0 2 2 2 2 4M14 3c0 2 2 2 2 4M8 21h8"/></svg>',
+ plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
+
+const W=1000,H=620;
+let items=[],day=0,view='sh',picking=false,editId=null,picked=null,db=null,B=VIEW.sh,PR=proj(B,W,H);
+$('days').innerHTML=DAYS.map((d,i)=>`<button data-i="${i}"><b>${i+1}일</b><span>${+d.d.slice(5,7)}.${d.d.slice(8)} ${d.w}</span></button>`).join('');
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)setDay(+b.dataset.i)};
+function setDay(i){day=i;view=DAYS[i].v;draw()}
+const dayItems=i=>items.filter(t=>t.day===i+1).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+const loc=t=>{const p=t.place&&P[t.place];return p&&p.x?p:(t.lng?{x:t.lng,y:t.lat,v:t.lng<121?'sz':'sh',c:t.title}:null)};
+const photo=t=>IMGID[t.id]||(t.place&&P[t.place]&&P[t.place].p)||null;
+function draw(){
+ document.querySelectorAll('#days button').forEach((b,i)=>b.classList.toggle('on',i===day));
+ $('dtitle').textContent=DAYS[day].t;
+ const di=dayItems(day),locs=di.map(loc).filter(L=>L&&L.v===view);
+ if(locs.length){const xs=locs.map(p=>p.x),ys=locs.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const hw=Math.max((x1-x0)/2*1.4,(y1-y0)/2*1.75*W/(H*CO),view==='sz'?.012:.02);B=box((x0+x1)/2,(y0+y1)/2+hw*H*CO/W*.06,hw,W,H)}else B=VIEW[view];
+ PR=proj(B,W,H);
+ let s=geoSvg(view,PR,1);
+ GEO[view].labels.forEach(l=>{const[x,y]=PR(l[0],l[1]);s+=`<text x="${x}" y="${y}" font-size="28" fill="var(--mute)" text-anchor="middle" opacity=".7">${l[2]}</text>`});
+ const pts=[],cnt={};let k=0;
+ di.forEach(t=>{const L=loc(t);if(!L)return;k++;if(L.v!==view)return;let[x,y]=PR(L.x,L.y);const key=Math.round(x/30)+','+Math.round(y/30),c=cnt[key]=(cnt[key]||0)+1;if(c>1)x+=(c-1)*44;pts.push([k,x,y,t.title])});
+ if(pts.length>1)s+=`<path class="route" pathLength="1" d="${pts.map((p,i)=>(i?'L':'M')+p[1].toFixed(1)+' '+p[2].toFixed(1)).join('')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>`;
+ pts.forEach((p,i)=>{s+=`<text class="lbl" style="--i:${i}" x="${p[1]+34}" y="${p[2]+10}" font-size="27" fill="var(--ink)" stroke="var(--land)" stroke-width="7" paint-order="stroke">${esc(p[3].length>9?p[3].slice(0,9)+'…':p[3])}</text>`});
+ pts.forEach((p,i)=>{s+=`<g class="pin" style="--i:${i}"><circle cx="${p[1]}" cy="${p[2]}" r="26" fill="var(--red)" stroke="var(--land)" stroke-width="4"/><text x="${p[1]}" y="${p[2]+9}" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">${p[0]}</text></g>`});
+ s+=`<text x="${W-18}" y="${H-18}" font-size="34" fill="var(--red)" text-anchor="end" font-family="SUIT,Pretendard,sans-serif" font-weight="800">${VIEW[view].name}</text>`;
+ $('map').innerHTML=s;
+ let n=0;
+ $('list').innerHTML=di.length?di.map((t,i)=>{const L=loc(t),ph=photo(t),num=L?++n:0,p=t.place&&P[t.place];
+  return `<li class="it" style="--i:${i}">${ph?`<img class="ph" src="../haemuntam/img/${ph}.jpg" alt="" loading="lazy">`:`<div class="ph">${ICON[/점심|저녁|식사|맛집/.test(t.title)?'food':'clock']}</div>`}
+  <button class="body" data-edit="${esc(t.id)}" aria-label="${esc(t.title)} 수정"><span class="tm">${esc(t.time||'시간 미정')}</span><h4>${esc(t.title)}</h4>${t.memo?`<span class="memo">${esc(t.memo)}</span>`:''}${L&&L.x&&t.place!=='pvg'&&nearOf(L).length?`<span class="hint">근처 추천 ${nearOf(L).length}</span>`:''}</button>
+  ${L&&L.x?`<a class="mini tap" href="${mk(L.x,L.y,L.c||t.title,p&&p.g)}" aria-label="가오더 지도에서 열기">${mini(L.x,L.y,L.v,num)}</a>`:'<span></span>'}</li>`}).join('')
+  :`<li class="empty">아직 일정이 없어</li>`;
+}
+function nearOf(L){const seen={};return SP.filter(p=>MODE==='free'||!/night|drink/.test(p[0])).map(p=>({p,d:km(L.x,L.y,p[4],p[5])})).filter(o=>o.d<=1.6&&!seen[o.p[1]]&&(seen[o.p[1]]=1)).sort((a,b)=>a.d-b.d).slice(0,10)}
+let nearId=null;
+function openNear(t,L){nearId=t.id;const CN=Object.fromEntries(CATS);const N=nearOf(L);$('n-title').textContent=t.title;$('n-sub').textContent=N.length?'여기서 가까운 순이야':'근처 추천이 아직 없어';
+ $('n-list').innerHTML=N.map(o=>{const p=o.p;return `<li><a class="go2" href="${mk(p[4],p[5],p[2])}">${p[6]?`<img src="../haemuntam/img/${p[6]}.jpg" alt="" loading="lazy">`:'<span class="noimg"></span>'}<div><span class="tag">${CN[p[0]]} · ${o.d<0.1?'바로 여기':'걸어서 '+Math.max(1,Math.round(o.d*1000/75))+'분'}</span><b>${esc(p[1])}</b><small>${esc(p[3])}</small></div><span class="go">지도</span></a></li>`}).join('');
+ $('near').hidden=false}
+$('n-close').onclick=()=>$('near').hidden=true;$('near').onclick=e=>{if(e.target.id==='near')$('near').hidden=true};
+$('n-edit').onclick=()=>{$('near').hidden=true;openForm(nearId)};
+$('list').onclick=e=>{const b=e.target.closest('[data-edit]');if(!b)return;const t=items.find(x=>x.id===b.dataset.edit),L=t&&loc(t);if(L&&L.x&&t.place!=='pvg'&&nearOf(L).length)openNear(t,L);else openForm(b.dataset.edit)};
+
+// 입력 창
+$('f-day').innerHTML=DAYS.map((d,i)=>`<option value="${i+1}">${i+1}일차 · ${+d.d.slice(5,7)}.${d.d.slice(8)} ${d.w}</option>`).join('');
+$('f-place').innerHTML='<option value="">없음</option>'+Object.entries(P).map(([k,p])=>`<option value="${k}">${esc(p.k)}</option>`).join('')+'<option value="_pick">지도에서 찍은 위치</option>';
+function openForm(id){editId=id||null;picked=null;const t=items.find(x=>x.id===id)||{day:day+1};
+ $('ftitle').textContent=id?'일정 수정':'일정 추가';$('f-day').value=t.day;$('f-time').value=t.time||'';$('f-title').value=t.title||'';
+ $('f-memo').value=t.memo||'';if(t.lng){picked={lng:t.lng,lat:t.lat};$('f-place').value='_pick'}else $('f-place').value=t.place||'';
+ $('f-del').hidden=!id;$('f-del').dataset.sure='';$('f-del').textContent='삭제';$('f-err').textContent='';$('sheet').hidden=false}
+function closeForm(){$('sheet').hidden=true}
+$('addbtn').onclick=()=>openForm();
+$('f-cancel').onclick=closeForm;
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeForm()};
+$('f-pick').onclick=()=>{const d=+$('f-day').value-1;day=d;view=DAYS[d].v;draw();picking=true;$('sheet').hidden=true;$('pickhint').hidden=false;document.body.classList.add('picking');$('mapbox').scrollIntoView({block:'center'})};
+$('map').addEventListener('click',e=>{if(!picking)return;const r=$('map').getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;
+ const kx=W/(B.x1-B.x0),ky=kx/CO;picked={lng:(B.x0+B.x1)/2+(px-W/2)/kx,lat:(B.y0+B.y1)/2-(py-H/2)/ky};picking=false;$('pickhint').hidden=true;document.body.classList.remove('picking');
+ $('f-place').value='_pick';$('sheet').hidden=false});
+$('form').onsubmit=async e=>{e.preventDefault();
+ const pv=$('f-place').value,t={day:+$('f-day').value,time:$('f-time').value,title:$('f-title').value.trim(),memo:$('f-memo').value.trim(),place:pv&&pv!=='_pick'?pv:null,lng:null,lat:null};
+ if(!t.title)return;if(pv==='_pick'){if(!picked){$('f-err').textContent='"지도에서 찍기"로 위치를 먼저 골라줘.';return}t.lng=+picked.lng.toFixed(5);t.lat=+picked.lat.toFixed(5)}
+ const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+ await save(id,t);closeForm();setDay(t.day-1)};
+$('f-del').onclick=async()=>{if(!editId)return;if($('f-del').dataset.sure!=='1'){$('f-del').dataset.sure='1';$('f-del').textContent='한 번 더 누르면 삭제';return}
+ await remove(editId);closeForm();draw()};
+
+// 저장: 공유 저장소, 안 되면 이 기기에만
+const MODE=document.documentElement.dataset.mode||'school';
+const LK=MODE==='free'?'sh_items_free_v1':'sh_items_v1';
+function loadLocal(){try{items=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){items=[]}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}}
+const status=(live,txt)=>{$('sync').classList.toggle('live',live);$('sync').lastElementChild.textContent=txt};
+async function save(id,t){
+ if(db){try{await db.doc('items/'+id).set(t);return}catch(e){status(false,'저장 권한이 없어서 이 폰에만 저장했어')}}
+ const i=items.findIndex(x=>x.id===id),r={id,...t};if(i>=0)items[i]=r;else items.push(r);saveLocal();draw()}
+async function remove(id){if(db){try{await db.doc('items/'+id).delete();return}catch(e){}}items=items.filter(x=>x.id!==id);saveLocal();draw()}
+loadLocal();
+const tmr=setTimeout(()=>{if(!db)status(false,'이 폰에만 저장 중')},10000);
+(async()=>{const c=window.claude;db=c&&c.use?await c.use('db').catch(()=>null):null;
+ if(!db){clearTimeout(tmr);status(false,'이 폰에만 저장 중');return}
+ db.collection('items').onSnapshot(snap=>{clearTimeout(tmr);items=snap.docs.map(d=>({id:d.id,...d.data()}));draw();status(true,'함께 보는 일정')},
+  ()=>{clearTimeout(tmr);db=null;status(false,'이 폰에만 저장 중')});
+ if($('t-form'))subTask()})();
+
+// 과제 보드
+const TEAM=[];
+const KINDS=[['plan','기획'],['memo','메모'],['idea','아이디어'],['edit','편집']],OLDK={meet:'memo',role:'plan',shot:'plan'};
+let board=[],cmts=[],tfilter='all',topen={},timg='',tedit=null;const BK='sh_board_v1',NK='sh_name_v1';
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function bLocal(w){try{if(w)localStorage.setItem(BK,JSON.stringify({board,cmts}));else{const o=JSON.parse(localStorage.getItem(BK)||'{}');board=o.board||[];cmts=o.cmts||[]}}catch(e){}}
+async function bSet(col,id,d){if(db){try{await db.doc(col+'/'+id).set(d);return}catch(e){$('t-stat').textContent='저장 권한이 없어서 이 폰에만 저장했어'}}
+ const A=col==='board'?board:cmts,i=A.findIndex(x=>x.id===id);if(i>=0)A[i]={id,...d};else A.push({id,...d});bLocal(1);drawTask()}
+async function bDel(col,id){if(db){try{await db.doc(col+'/'+id).delete();return}catch(e){}}if(col==='board')board=board.filter(x=>x.id!==id);else cmts=cmts.filter(x=>x.id!==id);bLocal(1);drawTask()}
+function subTask(){db.collection('board').onSnapshot(s=>{board=s.docs.map(d=>({id:d.id,...d.data()})).map(b=>OLDK[b.kind]?{...b,kind:OLDK[b.kind]}:b);drawTask()},()=>{});
+ db.collection('cmts').onSnapshot(s=>{cmts=s.docs.map(d=>({id:d.id,...d.data()}));drawTask()},()=>{})}
+function who(){let n='';try{n=localStorage.getItem(NK)||''}catch(e){}return TEAM.includes(n)?n:''}
+function need(){if(who())return true;openEd();$('t-stat').textContent='글 쓰는 칸 아래에서 내 이름을 먼저 골라줘';$('t-name').focus();return false}
+const likes=b=>Object.keys(b.likes||{}).filter(k=>b.likes[k]);
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.600 12 20 12 20z"/></svg>';
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.72,d=c.toDataURL('image/jpeg',q);
+ while(d.length>170000&&q>.3){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>no(1);im.src=u})}
+function setImg(d){timg=d||'';$('t-prev').hidden=!timg;if(timg)$('t-img').src=timg}
+function body(b){const L=String(b.text||'').split('\n');let h='',ul=false;const cl=()=>{if(ul){h+='</ul>';ul=false}};
+ L.forEach((l,i)=>{let m;if(m=l.match(/^# (.*)/)){cl();h+=`<h5>${esc(m[1])}</h5>`}
+  else if(m=l.match(/^\[( |x)\] (.*)/i)){cl();h+=`<button type="button" class="ck${m[1]!==' '?' on':''}" data-ck="${b.id}" data-ln="${i}"><i></i><span>${esc(m[2])}</span></button>`}
+  else if(m=l.match(/^- (.*)/)){if(!ul){h+='<ul>';ul=true}h+=`<li>${esc(m[1])}</li>`}
+  else{cl();h+=`<p>${esc(l)}</p>`}});cl();return h}
+function openEd(c){tedit=c?c.id:null;$('t-form').hidden=false;$('t-new').hidden=true;$('t-title').value=c?c.title||'':'';$('t-text').value=c?c.text||'':'';setImg(c?c.img:'');
+ $('t-kind').value=c?c.kind:(tfilter==='all'?'plan':tfilter);$('t-name').value=c?(TEAM.includes(c.who)?c.who:who()):who();grow()}
+function closeEd(){tedit=null;$('t-form').hidden=true;$('t-new').hidden=false;setImg('')}
+function grow(){const t=$('t-text');t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight)+'px'}
+function drawTask(){if(!$('t-list'))return;const me=who(),KN=Object.fromEntries(KINDS);
+ $('t-filter').innerHTML=[['all','전체'],...KINDS].map(k=>`<button type="button" class="${k[0]===tfilter?'on':''}" data-f="${k[0]}">${k[1]}<small>${(k[0]==='all'?board:board.filter(b=>b.kind===k[0])).length||'&nbsp;'}</small></button>`).join('');
+ const L=board.filter(b=>tfilter==='all'||b.kind===tfilter).sort((a,b)=>(!!b.pin-!!a.pin)||(likes(b).length-likes(a).length)||((b.ts||0)-(a.ts||0)));
+ $('t-list').innerHTML=L.length?L.map(b=>{const C=cmts.filter(c=>c.card===b.id).sort((a,c)=>(a.ts||0)-(c.ts||0)),lk=likes(b),d=new Date(b.ts||0);
+  return `<li class="${b.pin?'pin':''}"><div class="hd"><span class="kd">${KN[b.kind]||''}</span><b>${esc(b.who||'익명')}</b><span>${d.getMonth()+1}.${d.getDate()}</span>${b.pin?'<span class="pn">고정</span>':''}</div>
+  ${b.title?`<div class="tt">${esc(b.title)}</div>`:''}<div class="tx">${body(b)}</div>${b.img?`<img class="im" src="${esc(b.img)}" alt="">`:''}
+  <div class="mt"><button type="button" class="hb${lk.includes(me)?' on':''}" data-like="${b.id}" aria-label="하트">${HEART}${lk.length||''}</button><button type="button" data-open="${b.id}">댓글 ${C.length||''}</button><button type="button" data-pin="${b.id}">${b.pin?'고정 풀기':'고정'}</button><button type="button" data-ed="${b.id}">수정</button><button type="button" data-del="${b.id}">삭제</button></div>
+  ${topen[b.id]?`<div class="cm">${C.map(c=>`<div><b>${esc(c.who||'익명')}</b>${esc(c.text)}</div>`).join('')}<form class="cf" data-cf="${b.id}"><input class="in" placeholder="댓글" maxlength="300" autocomplete="off" required><button class="btn o">달기</button></form></div>`:''}</li>`}).join('')
+  :''}
+if($('t-form')){bLocal();
+ const d=Math.ceil((new Date('2027-01-27T23:59:59+09:00')-Date.now())/864e5);$('t-due').textContent=d>=0?'마감 D-'+d:'마감 지남';
+ $('t-name').innerHTML='<option value="">이름</option>'+TEAM.map(n=>`<option>${n}</option>`).join('');$('t-kind').innerHTML=KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('');
+ $('t-name').onchange=e=>{try{localStorage.setItem(NK,e.target.value)}catch(_){}$('t-stat').textContent='';drawTask()};
+ $('t-filter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){tfilter=b.dataset.f;drawTask()}};
+ $('t-new').onclick=()=>{openEd();$('t-title').focus()};$('t-cancel').onclick=closeEd;$('t-text').oninput=grow;
+ document.querySelector('.tbar').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const t=$('t-text'),v=t.value,p=t.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,pre=b.dataset.pre;
+  const cur=v.slice(ls).match(/^(# |- |\[[ x]\] )/i);t.value=cur?v.slice(0,ls)+(cur[0]===pre?'':pre)+v.slice(ls+cur[0].length):v.slice(0,ls)+pre+v.slice(ls);const np=p+(cur?(cur[0]===pre?-cur[0].length:pre.length-cur[0].length):pre.length);t.focus();t.setSelectionRange(np,np);grow()};
+ $('t-text').onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target,v=t.value,p=t.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,m=v.slice(ls,p).match(/^(- |\[[ x]\] )(.*)/i);if(!m)return;e.preventDefault();
+  if(!m[2]){t.value=v.slice(0,ls)+v.slice(p);t.setSelectionRange(ls,ls)}else{const ins='\n'+(m[1][0]==='-'?'- ':'[ ] ');t.value=v.slice(0,p)+ins+v.slice(t.selectionEnd);t.setSelectionRange(p+ins.length,p+ins.length)}grow()};
+ $('t-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{setImg(await shrink(f))}catch(_){$('t-stat').textContent='사진을 못 읽었어'}};
+ $('t-noimg').onclick=()=>setImg('');
+ $('t-form').onsubmit=async e=>{e.preventDefault();const title=$('t-title').value.trim(),text=$('t-text').value.replace(/\s+$/,'');if(!title&&!text&&!timg){$('t-stat').textContent='제목이나 내용을 적어줘';return}
+  if(!who()){$('t-stat').textContent='아래에서 이름을 골라줘';$('t-name').focus();return}
+  const old=tedit&&board.find(x=>x.id===tedit),base=old?(({id,...r})=>r)(old):{who:who(),ts:Date.now(),likes:{},pin:false};
+  const id=tedit||nid(),doc={...base,kind:$('t-kind').value,title,text,img:timg};$('t-stat').textContent='';closeEd();await bSet('board',id,doc)};
+ $('t-list').onclick=async e=>{let b;const get=id=>board.find(x=>x.id===id),up=async(c,ch)=>{const{id,...r}=c;await bSet('board',id,{...r,...ch})};
+  if(b=e.target.closest('[data-like]')){if(!need())return;const c=get(b.dataset.like);if(c){const l={...(c.likes||{})};l[who()]=!l[who()];await up(c,{likes:l})}}
+  else if(b=e.target.closest('[data-ck]')){const c=get(b.dataset.ck);if(c){const L=c.text.split('\n'),i=+b.dataset.ln;L[i]=L[i].replace(/^\[( |x)\]/i,(m,x)=>x===' '?'[x]':'[ ]');await up(c,{text:L.join('\n')})}}
+  else if(b=e.target.closest('[data-pin]')){const c=get(b.dataset.pin);if(c)await up(c,{pin:!c.pin})}
+  else if(b=e.target.closest('[data-ed]')){const c=get(b.dataset.ed);if(c){openEd(c);$('t-form').scrollIntoView({block:'start'})}}
+  else if(b=e.target.closest('[data-open]')){topen[b.dataset.open]=!topen[b.dataset.open];drawTask()}
+  else if(b=e.target.closest('[data-del]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';return}
+   const id=b.dataset.del;for(const c of cmts.filter(c=>c.card===id))await bDel('cmts',c.id);await bDel('board',id)}};
+ $('t-list').addEventListener('submit',async e=>{const f=e.target.closest('[data-cf]');if(!f)return;e.preventDefault();const text=f.querySelector('input').value.trim();if(!text||!need())return;
+  await bSet('cmts',nid(),{card:f.dataset.cf,text,who:who(),ts:Date.now()})});
+ drawTask()}
+
+// 찾기: [분류, 이름, 가오더용 이름, 설명, lng, lat] — 배열 순서 = 인기순
+const PRICE={"위싱지 게살국수":88,"런허관 게살비빔밥":199,"징윈화 베이징덕":120,"징윈화 베이징덕 배달":120,"루씨허 버터떡":17,"루씨허 버터떡 · 크림치즈 모찌":17,"대왕 모찌":18,"상하이 온실 화원":98,"점도덕 딤섬":100,"소양생전 육즙만두":36,"샤오양 생지엔":36,"다후춘 생지엔":24,"난샹 만두점":90,"라이라이 샤오롱":58,"차지 밀크티":20,"와이탄 관광 터널":50,"자자탕바오":40,"라오정싱":153,"딘타이펑 신톈디":129,"신야 광둥관":133,"란신 찬팅":138,"왕자샤":27,"광밍춘":80,"선다청":35,"싱화러우":180,"하얼빈 식품점":59,"매너 커피":21,"헤이티":24,"닝보 탕위안":36,"와이포자":54,"RAC 카페":137,"장씨네 게살국수":82,"라오지스 홍소육":180,"페이다추":82,"동베이런지아":66,"폴룩스":258,"왕더우더우 감자면":21,"홍쿠이지아 마늘롱샤":187,"루나베리 양쯔깐루":30,"릴리안 에그타르트":30,"원기운교 마라만두":32,"모어요거트 스무디":24,"헌지우이치엔 양꼬치":98,"홀리랜드 수건케이크":45,"추푸 소금빵":51,"국제반점 나비파이":49};
+const GROUPS=[['night','클럽',['night']],['play','밤 놀거리',['play']],['eat','맛집',['hot','cheap','food','local']],['snack','간식 · 디저트',['snack','sweet']],['deliv','배달',['deliv']],['shop','쇼핑',['item','shop','wear']],['insta','인스타 핫플',['insta']],['drink','술',['drink']]];
+const REEL={"위싱지 게살국수":"DI-ZrpbT9Z6","점도덕 딤섬":"DI-ZrpbT9Z6","장씨네 게살국수":"DTK4Nj_kYnm","런허관 게살비빔밥":"DLoQcowSOKe","라오지스 홍소육":"DSCurSrEvPZ","페이다추":"DH8XU-8S-69","풍무 양꼬치":"DH8XU-8S-69","동베이런지아":"DH8XU-8S-69","폴룩스":"DHL08-pPBL7","홀리랜드 수건케이크":"DHL08-pPBL7","차지 밀크티":"DHL08-pPBL7","릴리안 에그타르트":"DHL08-pPBL7","추푸 소금빵":"DHL08-pPBL7","징윈화 베이징덕":"DQ_gb_BEUwq","왕더우더우 감자면":"DS6wXMDjwHY","난징동루 지엔빙":"DC3Qtc8yl2E","루씨허 버터떡":"DIqH0ImR5J-","대왕 모찌":"DTKdn0sAU6V","칭펑 과일 양즈깐루":"DSe1fbVEZ0t","홍쿠이지아 마늘롱샤":"p/DY6CnSwDz_V","소양생전 육즙만두":"p/DcLhZVYD5aQ","점도덕 홍미창펀":"p/DcLhZVYD5aQ","레드립스 마라반":"p/DcLhZVYD5aQ","루나베리 양쯔깐루":"p/DY6CnSwDz_V","루씨허 버터떡 · 크림치즈 모찌":"p/DcLhZVYD5aQ","원기운교 마라만두":"p/DgnDa86n1BN","징윈화 베이징덕 배달":"p/DeDgxvCgeJY","모어요거트 스무디":"p/DY6CnSwDz_V","헤이티":"p/DgnDa86n1BN","산둥 잡곡 지엔빙":"p/DgnDa86n1BN","헌지우이치엔 양꼬치":"p/DgnDa86n1BN","백옥란 전망대":"p/DSH3AeLkl-A","와이탄 관광 터널":"p/DYw4DTupCv3","온천 티하우스":"p/DaPfMnzSmqO","3호 창고 사이버펑크 식당":"p/DdykDVkTc_l","상하이 온실 화원":"p/DGr7X1_z-ai","창펑 괄사 근막 마사지":"p/DfjokHoprZR"};
+const CATS=[['night','클럽'],['play','밤 놀거리'],['hot','인스타 맛집'],['cheap','가성비 맛집'],['snack','유행 간식'],['deliv','배달'],['item','기념품'],['drink','술'],['wear','옷'],['insta','인스타 핫플'],['food','맛집'],['local','현지인 맛집'],['sweet','디저트'],['shop','쇼핑'],['relax','휴양']];
+const CNOTE={deliv:'인스타 #상하이배달 글에 여러 번 나온 메뉴야. 메이투안(美团)이나 알리페이 안 饿了么에서 가게 이름으로 검색해. 핀 위치는 대략이야.',drink:'술은 귀국 때 1인 2병까지 면세 (확인 필요)',night:'입장은 현장에서 여권 보여주고 결제. 카톡 오픈채팅 MD 선입금은 사기가 많아. 인솔자 규칙 먼저, 혼자 다니지 않기.',item:'지도는 살 수 있는 곳이야',play:'지하철은 밤 11시쯤 끊겨. 돌아올 땐 택시.',insta:'인스타 버튼을 누르면 그 장소 검색으로 가.',hot:'인스타 #상하이맛집 인기 릴스에 나온 곳이야.',snack:'체인은 지점이 많아. 가오더에서 가까운 지점을 찾아줘.',relax:'가격은 들어가기 전에 꼭 확인해. 길에서 호객하는 곳은 피하기.',budget:'지하철 3~6위안, 결제는 거의 다 알리페이로 돼.'};
+const SP=[
+['food','난샹 만두점','南翔馒头店','예원 안 샤오롱바오 원조',121.4918,31.2271,'s00'],
+['food','자자탕바오','佳家汤包','줄 서는 샤오롱바오, 게살 탕바오',121.4697,31.2362,'s01'],
+['food','라오정싱','老正兴菜馆','100년 넘은 상하이 요리, 홍소육',121.4795,31.2347,'s02'],
+['food','딘타이펑 신톈디','鼎泰丰','실패 없는 선택',121.4754,31.2197,'s03'],
+['food','라이라이 샤오롱','莱莱小笼','작지만 유명한 샤오롱바오집',121.4822,31.2382,'s04'],
+['food','신야 광둥관','新雅粤菜馆','난징루 노포, 딤섬',121.476,31.2358,'s05'],
+['local','샤오양 생지엔','小杨生煎','국물 가득 생지엔, 뜨거움 주의',121.4693,31.2355,'s08'],
+['local','아냥 면관','阿娘面馆','황어 국수',121.4703,31.2149,'s09'],
+['local','란신 찬팅','兰心餐厅','상하이 가정식',121.4614,31.2167,'s10'],
+['local','왕자샤','王家沙','새우 훈툰, 상하이식 간식',121.4612,31.2296,'s11'],
+['local','우장루 먹자골목','吴江路','길거리 간식 골목',121.463,31.2306],
+['local','광밍춘','光明邨大酒家','줄 서서 사는 고기 월병',121.47,31.2209,'s13'],
+['sweet','선다청','沈大成','찹쌀떡 같은 전통 간식',121.4768,31.2357,'s14'],
+['sweet','싱화러우','杏花楼','월병, 에그타르트',121.4843,31.2348,'s15'],
+['sweet','하얼빈 식품점','哈尔滨食品厂','옛날 버터쿠키',121.4693,31.2205,'s16'],
+['sweet','매너 커피','Manner Coffee','싸고 맛있는 상하이 커피',121.4528,31.229,'s17'],
+['sweet','헤이티','喜茶','치즈폼 과일차',121.4754,31.2195,'s18'],
+['shop','난징루 보행가','南京路步行街','대표 쇼핑 거리',121.4775,31.2361,'s19'],
+['shop','디이 식품상점','第一食品商店','간식 · 기념품 한 번에',121.476,31.2359,'s20'],
+['shop','예원 상가','豫园商城','차, 부채, 전통 소품',121.4921,31.2272,'s21'],
+['shop','톈쯔팡','田子坊','골목 공방 · 소품샵',121.4693,31.2087,'s22'],
+['shop','허마 슈퍼','盒马鲜生','현지 마트, 간식 · 술',121.48,31.242,'s23'],
+['item','팝마트 라부부','泡泡玛特','난징루 플래그십',121.4785,31.2362,'i_popmart'],
+['item','하메이 화장품 샘플','HARMAY話梅','소용량 화장품 골라 담기',121.4425,31.2138],
+['item','톈쯔팡 소품','田子坊','엽서 · 자석 · 소품',121.4693,31.2087,'s22'],
+['item','대백토 우유사탕','第一食品商店','상하이 대표 기념품',121.476,31.2359,'s24'],
+['item','펑화 샴푸','盒马鲜生','가성비 국민 샴푸',121.48,31.242],
+['item','바이췌링 화장품','百雀羚','중국 로컬 화장품',121.4775,31.2361],
+['item','룽징차','豫园商城','녹차 선물',121.4921,31.2272,'s27'],
+['item','고기 월병','光明邨大酒家','따뜻할 때 현지에서',121.47,31.2209,'s13'],
+['item','쑤저우 자수 소품','平江路','쑤저우 핑장루에서',120.631,31.316,'s29'],
+['drink','샤오싱 황주','盒马鲜生','중국 대표 곡주',121.48,31.242],
+['drink','칭다오 · 쉐화 맥주','便利店','편의점 어디서나',121.4838,31.244],
+['drink','메이젠 매실주','盒马鲜生','달달한 인기 매실주',121.48,31.242,'s32'],
+['drink','RIO 캔 칵테일','便利店','편의점 캔 칵테일',121.4838,31.244],
+['drink','마오타이 · 우량예','南京路步行街','선물용 백주, 공식 매장에서만',121.4775,31.2361,'s34'],
+['local','윈난난루 먹자거리','云南南路美食街','노포 간식 거리, 꼬치 · 생지엔',121.4790,31.2300],
+['local','서우닝루 야식 거리','寿宁路','가재 야식 (규모 줄었을 수 있음)',121.4830,31.2240],
+['local','닝보 탕위안','宁波汤团店','예원 안 참깨 탕위안',121.4920,31.2268],
+['local','판룽톈디 물가 먹거리','蟠龙天地','수향 따라 간식 · 카페',121.2985,31.1835],
+['food','와이포자','外婆家','가성비 항저우 요리 체인',121.4745,31.2345],
+['food','송학루','松鹤楼','쑤저우 대표 노포, 쏘가리 요리 (비쌈)',120.6245,31.3105],
+['local','핑장루 길거리 간식','平江路','탕후루 · 계화떡',120.6312,31.3150],
+['local','산탕제 밤 먹거리','山塘街','홍등 켜진 운하 거리 간식',120.6048,31.3178],
+['sweet','황톈위안','黄天源','쑤저우 떡집 노포',120.6230,31.3112],
+['sweet','RAC 카페','RAC','안푸루 브런치 · 갈레트',121.4405,31.2100],
+['shop','안푸루','安福路','우캉루 옆 편집숍 · 카페 거리',121.4420,31.2135],
+['shop','관첸제','观前街','쑤저우 번화가, 먹거리 많음',120.6235,31.3115],
+['shop','정다광장','正大广场','상하이 타워 근처 대형 몰',121.4990,31.2365],
+['hot','위싱지 게살국수','裕兴记(人民广场店)','게살국수 88위안, 콜라랑 같이',121.4745,31.2330],
+['hot','점도덕 딤섬','点都德(白玉兰广场店)','북와이탄점, 숙소에서 가까운 딤섬',121.4985,31.2500,'n_hargow'],
+['hot','장씨네 게살국수','庄氏隆兴(南京东路店)','게살 양 많은 난징동루점',121.4830,31.2380],
+['hot','런허관 게살비빔밥','人和馆','미슐랭 1스타, 소 199위안, 11시 전 방문',121.4669,31.2138,'s06'],
+['hot','라오지스 홍소육','老吉士酒家','홍소육 + 게살볶음밥 조합',121.4365,31.2015,'s02'],
+['hot','페이다추','费大厨辣椒炒肉','고추 돼지볶음 체인, 밥도둑',121.4740,31.2340,'n_lajiao'],
+['hot','풍무 양꼬치','丰茂串城','자동 회전 양꼬치 체인',121.4700,31.2300,'m_skewer'],
+['hot','동베이런지아','东北人家','꿔바로우 · 동북 요리',121.4650,31.2250,'n_guobao'],
+['hot','폴룩스','Polux by Paul Pairet','신톈디 프렌치토스트',121.4752,31.2203,'n_toast'],
+['cheap','징윈화 베이징덕','京云华·中国餐厅(新世界店)','신세계백화점 9층, 2인 세트 245위안',121.4735,31.2345],
+['cheap','왕더우더우 감자면','王抖抖砂锅麻酱土豆粉','요즘 뜨는 땅콩 국물 감자면, 체인',121.4760,31.2330],
+['cheap','난징동루 지엔빙','山城烤鱼','역 1분, 하나로 둘이 먹는 양',121.4830,31.2370,'n_jianbing'],
+['cheap','다후춘 생지엔','大壶春','바닥 바삭한 군만두',121.4858,31.2338,'s07'],
+['cheap','자푸루 야식 거리','乍浦路美食街','숙소 바로 옆',121.4870,31.2470],
+['snack','루씨허 버터떡','泸溪河','6개 16.9위안, 초록 간판 체인',121.4800,31.2365],
+['deliv','홍쿠이지아 마늘롱샤','红盔甲(人民广场店)','껍질 까서 오는 마늘 가재, 볶음밥에 비벼 먹기',121.4745,31.2330],
+['deliv','소양생전 육즙만두','小杨生煎','국물 터지는 군만두, 고기 · 새우',121.4790,31.2360],
+['deliv','점도덕 홍미창펀','点都德(白玉兰广场店)','바삭한 새우 튀김을 쫄깃한 피로 감싼 딤섬',121.4980,31.2480,'n_hargow'],
+['deliv','레드립스 마라반','红唇麻辣拌','땅콩소스 비빔 마라, 토핑 골라 담기 (중국어 가게명 확인 필요)',121.4800,31.2400],
+['deliv','루나베리 양쯔깐루','LUNABERRI','망고 · 자몽 디저트',121.4750,31.2350,'n_mango'],
+['deliv','루씨허 버터떡 · 크림치즈 모찌','泸溪河','버터떡 원조, 씨솔트 크림치즈 모찌',121.4800,31.2365],
+['deliv','릴리안 에그타르트','莉莲蛋挞','배달로도 인기',121.4740,31.2335,'n_eggtart'],
+['deliv','원기운교 마라만두','袁记云饺','마라만두 + 완탕면 조합',121.4850,31.2440],
+['deliv','징윈화 베이징덕 배달','京云华·中国餐厅(新世界店)','줄 안 서고 숙소에서',121.4730,31.2345],
+['deliv','모어요거트 스무디','茉酸奶','아보카도 아몬드 요거트 스무디',121.4760,31.2350],
+['deliv','차지 밀크티','霸王茶姬','자스민 밀크티, 중국 음식이랑 잘 맞음',121.4765,31.2350,'n_milktea'],
+['deliv','헤이티','喜茶','포도 · 망고 음료',121.4770,31.2352],
+['deliv','산둥 잡곡 지엔빙','山东杂粮煎饼','아침으로 든든한 전병',121.4860,31.2450,'n_jianbing'],
+['deliv','대왕 모찌','芳芳手作麻糍(罗秀路店)','멀어서 배달이 답, 개당 18위안쯤',121.4370,31.1370,'n_mochi'],
+['hot','헌지우이치엔 양꼬치','很久以前羊肉串','이마에 쿨링패치 붙여주는 양꼬치집, 지점 많음',121.4720,31.2320],
+['hot','홍쿠이지아 마늘롱샤','红盔甲(人民广场店)','인민광장점, 껍질 까주는 마늘 가재',121.4745,31.2330],
+['play','백옥란 전망대','上海白玉兰观景台','숙소 근처 360도 야경, 14~20시, 예약하면 쌈',121.4985,31.2475],
+['play','와이탄 관광 터널','外滩观光隧道','강 밑을 열차로 건너 동방명주 쪽으로, 8시~22시 반',121.4905,31.2405],
+['insta','온천 티하우스','溪山驿文化会馆(海门路店)','나무통에 들어가 차 마시는 곳, 옷 대여 가능',121.5080,31.2530],
+['insta','3호 창고 사이버펑크 식당','3号仓库·创意中国菜','우주선 같은 식당, 지점 여러 곳 (본문 지점은 멀어)',121.3100,31.1900],
+['insta','상하이 온실 화원','上海温室花园','아시아 최대 유리 온실, 7호선 허우탄역, 월요일 휴관',121.4740,31.1800],
+['snack','대왕 모찌','芳芳手作麻糍(罗秀路店)','개당 18위안쯤, 멀어서 배달 추천',121.4370,31.1370,'n_mochi'],
+['snack','홀리랜드 수건케이크','好利来','체인 베이커리',121.4770,31.2355],
+['snack','차지 밀크티','霸王茶姬','자스민 밀크티, 체인',121.4765,31.2350,'n_milktea'],
+['snack','릴리안 에그타르트','莉莲蛋挞','줄 서는 에그타르트 체인',121.4740,31.2335,'n_eggtart'],
+['snack','추푸 소금빵','揣福','소금빵 카페',121.4600,31.2200],
+['snack','칭펑 과일 양즈깐루','清风精品水果(静安店)','망고 디저트, 다중뎬핑 배달 가능',121.4470,31.2320,'n_mango'],
+['snack','국제반점 나비파이','国际饭店西饼屋','줄 서는 버터 파이, 선물용',121.4715,31.2350,'n_palmier'],
+['play','파운드 158','FOUND158','지하 광장에 펍 · 바가 모인 곳',121.4660,31.2225],
+['play','INS 랜드 KZ','INS','라이브 공연 겸 클럽, INS 건물 안',121.4692,31.2187],
+['play','JZ 클럽','JZ Club','재즈 라이브, 헝산 8로 옮김 (확인 필요)',121.4460,31.2050],
+['play','순K 노래방','纯K','깔끔한 노래방 체인, 지점 많음',121.4745,31.2335],
+['play','하이디라오 심야 훠궈','海底捞火锅','새벽까지 여는 훠궈',121.4757,31.2352,'p_hotpot'],
+['play','와이탄 야경','外滩','조명은 밤 10시쯤 꺼짐 (확인 필요)',121.4900,31.2397,'p_bund'],
+['play','황푸강 야경 페리','金陵东路渡口','2위안으로 야경 보며 강 건너기',121.4935,31.2330,'p_ferry'],
+['play','와이바이두 다리','外白渡桥','숙소에서 걸어가는 야경 사진 명소',121.4870,31.2440,'p_waibaidu'],
+['play','1933 라오창팡','1933老场坊','숙소 근처 옛 건물, 밤 조명',121.4905,31.2545],
+['insta','% 아라비카 우캉루','% Arabica','흰 인테리어 포토존, 교토 라떼',121.4385,31.2080],
+['insta','우캉맨션 포토스팟','武康大楼','오전 10시쯤이 한산',121.4371,31.2047,'wukang'],
+['insta','하메이 안푸루','HARMAY話梅','창고형 화장품 편집숍, 주말 대기 30분 넘음',121.4425,31.2138],
+['insta','장위안','张园','옛 석고문 골목을 고친 거리, 밤이 예쁨',121.4590,31.2290],
+['insta','쓰난맨션','思南公馆','양옥 거리 카페',121.4680,31.2150,'i_sinan'],
+['insta','팝마트 플래그십','泡泡玛特','난징루 대형 매장, 라부부',121.4785,31.2362,'i_popmart'],
+['insta','톈안 1000 트리','天安千树','나무가 층층이 심긴 건물 쇼핑몰',121.4390,31.2475,'i_trees'],
+['insta','스타벅스 리저브 로스터리','星巴克臻选上海烘焙工坊','초대형 매장',121.4585,31.2295,'i_sbux'],
+['wear','치푸루 의류시장','七浦路服装批发市场','숙소 근처 저가 옷 도매시장, 흥정 필수',121.4800,31.2470],
+['wear','TX 화이하이','TX淮海','젊은 스트리트 브랜드 몰',121.4700,31.2222],
+['wear','이너섹트','INNERSECT','스트리트 패션 편집숍, 화이하이중루 523',121.4702,31.2224],
+['wear','데자뷰 셀렉트','多抓鱼','안푸루 빈티지 숍, 3층이 옷',121.4418,31.2136],
+['wear','롤로 러브스 빈티지','Lolo Loves Vintage','드레스 · 소품 빈티지 (위치 확인 필요)',121.4575,31.2130],
+['wear','알터','ALTER','신톈디 디자이너 편집숍',121.4755,31.2200],
+['wear','화이하이중루','淮海中路','SPA · 로컬 브랜드 쇼핑 거리',121.4660,31.2210],
+['night','INS 랜드','INS','건물 전체가 클럽. EDM · 힙합 · 라이브 층별로 (입장 288위안, 확인 필요)',121.469,31.2185],
+['night','클럽 맥스','CLUB MAX','화이하이중루 98호, 한국인 운영. 인스타 @shanghai_max 로 문의',121.4795,31.2255],
+['night','허시 (파운드 158)','HUSH','파운드 158 안, 인스타에 자주 뜸',121.4660,31.2225],
+['night','마스터','MASTER','화이하이루 5층 대형 클럽, 저녁 8시부터 (확인 필요)',121.469,31.2225],
+['night','올 클럽','ALL Club','거울 미로 · 홀로그램, 전자음악',121.456,31.2215],
+['night','리액터','Reactor','2026년 3월 연 대형 테크노 클럽',121.417,31.222],
+['night','엑싯','Exit','지하 테크노 · 하우스',121.428,31.207],
+['night','하임','Heim','동네 분위기 작은 클럽',121.4565,31.22],
+['night','택스','TAXX','대형 EDM, 영업 여부 엇갈림 (가기 전 확인)',121.4585,31.219]];
+const HOTEL=[121.483,31.2447];
+const km=(a,b,c,d)=>{const t=x=>x*Math.PI/180,h=Math.sin(t(d-b)/2)**2+Math.cos(t(b))*Math.cos(t(d))*Math.sin(t(c-a)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const RK='sh_rate_v1';function rate(){let r=0;try{r=+localStorage.getItem(RK)}catch(e){}return r>0?r:200}
+const GR=GROUPS.filter(g=>SP.some(p=>g[2].includes(p[0]))),CN=Object.fromEntries(CATS);
+const won=y=>{const w=y*rate();return w>=10000?(w/10000).toFixed(1).replace(/\.0$/,'')+'만원':Math.round(w/100)*100+'원'};
+let cat=GR[0][0],sortBy='rank';
+$('cats').innerHTML=GR.map(c=>`<button class="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;drawSpots()}};
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;drawSpots()});
+function drawSpots(){
+ document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+ document.querySelectorAll('[data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===sortBy));
+ $('catnote').textContent=CNOTE[cat]||'';$('catnote').hidden=!CNOTE[cat];
+ const G=GR.find(g=>g[0]===cat)[2];
+ const L=SP.map((p,i)=>({p,i,d:km(HOTEL[0],HOTEL[1],p[4],p[5])})).filter(x=>G.includes(x.p[0])).sort((a,b)=>G.indexOf(a.p[0])-G.indexOf(b.p[0]));if(sortBy==='near')L.sort((a,b)=>a.d-b.d);
+ $('spots').innerHTML=L.map((x,i)=>{const p=x.p,d=x.d,v=p[4]<121?'sz':'sh',far=d>30,
+   how=far?'쑤저우':d<2.5?'걸어서 '+Math.max(1,Math.round(d*1000/75))+'분':'택시 '+Math.round(d*3+5)+'분';
+  return `<li class="it sp">${p[6]?`<a class="top" href="${mk(p[4],p[5],p[2])}" aria-label="${esc(p[1])} 지도"><img src="../haemuntam/img/${p[6]}.jpg" alt="" loading="lazy"></a>`:''}
+  <div><span class="dist">${far?how:(d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km')+' · '+how}</span><a class="go2" href="${mk(p[4],p[5],p[2])}"><h4>${esc(p[1])}${G.length>1?` <i class="tg">#${CN[p[0]].replace(/ /g,'')}</i>`:''}</h4><span class="memo">${esc(p[3])}</span>${PRICE[p[1]]?`<span class="pr">1인 약 ${PRICE[p[1]]}위안 · ${won(PRICE[p[1]])}</span>`:''}</a><a class="vid tap" href="https://www.youtube.com/results?search_query=${encodeURIComponent((far?'쑤저우 ':'상하이 ')+p[1])}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>영상</a> <a class="vid tap" href="${REEL[p[1]]?'https://www.instagram.com/'+(REEL[p[1]].includes('/')?'':'reel/')+REEL[p[1]]+'/':'https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent((far?'쑤저우 ':'상하이 ')+p[1])}">${REEL[p[1]]?(REEL[p[1]].includes('/')?'인스타 글':'릴스'):'인스타'}</a></div>
+  <button class="plus" data-addspot="${x.i}" aria-label="${esc(p[1])} 일정에 추가">${ICON.plus}</button></li>`}).join('');
+}
+$('spots').onclick=e=>{const b=e.target.closest('[data-addspot]');if(!b)return;const p=SP[+b.dataset.addspot];
+ show('plan');openForm();$('f-title').value=p[1];$('f-memo').value=p[3];picked={lng:p[4],lat:p[5]};$('f-place').value='_pick'};
+drawSpots();
+{const y=$('c-y'),r=$('c-r'),w=$('c-w'),up=()=>{w.textContent=Math.round((+y.value||0)*rate()).toLocaleString('ko-KR')+'원'};r.value=rate();y.oninput=up;r.oninput=()=>{if(+r.value>0){try{localStorage.setItem(RK,r.value)}catch(e){}}up();drawSpots()}}
+
+// 탭
+const TABS=[['plan','일정','<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+ ['find','찾기','<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'],
+ ['task','과제','<path d="M4 6h16v12H4z"/><path d="M10 9.5v5l4.5-2.5z"/>'],
+ ['qr','도구','<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2M20 14v6h-6M17 17h.01"/>'],
+ ['info','항공 · 숙소','<path d="M3 13l18-7-7 15-2.5-6z"/>'],
+ ['prep','준비','<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V5.5a3 3 0 0 1 6 0V8"/>']];
+$('nav').innerHTML=TABS.filter(t=>t[0]!=='task'||$('s-task')).map(t=>`<button data-s="${t[0]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</button>`).join('');
+function show(s){if(!$('s-'+s)||!document.querySelector('nav [data-s="'+s+'"]'))s='plan';document.querySelectorAll('main section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(location.hash.slice(1)!==s)history.replaceState(null,'','#'+s);scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||'plan');
+
+// D-day
+{const n=new Date(),ymd=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+ const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),diff=Math.round((new Date(2026,11,19)-t0)/864e5),i=DAYS.findIndex(d=>d.d===ymd);
+ $('dday').textContent=diff>0?'D-'+diff:(i>=0?(i+1)+'일차':'여행 끝');if(i>=0){day=i;view=DAYS[i].v}}
+draw();
+
+// QR (이 기기에만)
+const QK='sh_myqr_v1',SLOTS=[['in','인천 → 상해'],['out','상해 → 인천']];let FS={},fpick=null;
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('sh_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function fAll(){try{const d=await idb();for(const[k]of SLOTS)FS[k]=await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){}
+ if(!FS.in){let o=null;try{o=localStorage.getItem(QK)}catch(e){}if(o)FS.in={name:'입국신고 QR',type:'image/jpeg',url:o}}drawFiles()}
+async function fPut(k,v){try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('f','readwrite');v?t.objectStore('f').put(v,k):t.objectStore('f').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch(e){$('fnote').textContent='저장하지 못했어. 저장 공간을 확인해줘.';return}
+ if(!v&&k==='in'){try{localStorage.removeItem(QK)}catch(e){}}FS[k]=v;drawFiles()}
+function drawFiles(){$('fslots').innerHTML=SLOTS.map(([k,l])=>{const f=FS[k];return `<div class="fslot"><span class="fl">${l}</span>${f?`<button type="button" class="btn" data-open="${k}">열기</button><small>${esc(f.name||'파일')}</small><div class="row" data-ask="${k}" hidden><button type="button" class="btn o" data-rm="${k}">지우기</button><button type="button" class="btn g" data-no="${k}">취소</button></div>`:`<button type="button" class="btn o" data-up="${k}">파일 올리기</button><small>사진이나 PDF</small>`}</div>`}).join('')}
+function loadPdf(){return window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='../haemuntam/lib/pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='../haemuntam/lib/pdf.worker.min.js';ok()};sc.onerror=no;document.head.appendChild(sc)})}
+async function fOpen(k){const f=FS[k];if(!f)return;const v=document.createElement('div');v.id='qrfull';v.innerHTML='<button type="button" id="qrx" aria-label="닫기">닫기</button><div id="qrpg"></div>';document.body.appendChild(v);
+ v.querySelector('#qrx').onclick=()=>v.remove();const pg=v.querySelector('#qrpg');
+ if(!/pdf/.test(f.type||'')){const im=new Image();im.alt=f.name||'';im.src=f.url||URL.createObjectURL(f.blob);im.onclick=()=>v.remove();pg.appendChild(im);return}
+ pg.textContent='여는 중';try{await loadPdf();const doc=await pdfjsLib.getDocument({data:await f.blob.arrayBuffer()}).promise;pg.textContent='';
+  for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),w=Math.min(innerWidth,900),vp0=page.getViewport({scale:1}),vp=page.getViewport({scale:w/vp0.width*Math.min(devicePixelRatio||1,2.5)});
+   const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;pg.appendChild(c);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+ catch(e){pg.textContent='이 파일은 여기서 못 열어. 사진으로 올려줘.'}}
+$('ffile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!fpick)return;if(f.size>25e6){$('fnote').textContent='파일이 너무 커 (25MB까지)';return}fPut(fpick,{name:f.name,type:f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'image/jpeg'),blob:f})};
+{let tm=0,long=false;const box=$('fslots');
+ box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-open]');if(!b)return;long=false;tm=setTimeout(()=>{long=true;box.querySelector('[data-ask="'+b.dataset.open+'"]').hidden=false},650)});
+ ['pointerup','pointerleave','pointercancel'].forEach(v=>box.addEventListener(v,()=>clearTimeout(tm)));
+ box.addEventListener('contextmenu',e=>e.preventDefault());
+ box.addEventListener('click',e=>{let b;if(b=e.target.closest('[data-up]')){fpick=b.dataset.up;$('ffile').click()}
+  else if(b=e.target.closest('[data-open]')){if(!long)fOpen(b.dataset.open)}
+  else if(b=e.target.closest('[data-rm]'))fPut(b.dataset.rm,null)
+  else if(b=e.target.closest('[data-no]'))b.parentNode.hidden=true})}
+drawFiles();fAll();
+$('hotelmap').href=mk(P.hotel.x,P.hotel.y,P.hotel.c,P.hotel.g);
+$('cpaddr').onclick=e=>{navigator.clipboard?.writeText('新亚大酒店 上海市虹口区天潼路422号').then(()=>e.target.textContent='복사됨',()=>e.target.textContent='복사 실패')};
+
+// 앱
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const PS=(q,id)=>IOS?'https://apps.apple.com/kr/search?term='+encodeURIComponent(q):id?'https://play.google.com/store/apps/details?id='+id:'https://play.google.com/store/search?q='+encodeURIComponent(q)+'&c=apps';
+$('applist').innerHTML=[['알','#1677ff','알리페이','Alipay','com.eg.android.AlipayGphone'],['위','#07c160','위챗','WeChat','com.tencent.mm'],['가','#2a7dfb','가오더 지도','Amap 高德地图','',mk(P.hotel.x,P.hotel.y,P.hotel.c,P.hotel.g)],['디','#ff7a00','디디 택시','DiDi'],
+ ['파','#00a84f','파파고','Papago','com.naver.labs.translator'],['트','#287dfa','트립닷컴','Trip.com','ctrip.english'],['맛','#ff6633','다중뎬핑','大众点评'],['대','#0064de','대한항공','대한항공','com.koreanair.passenger']]
+ .map(a=>`<a class="tap" href="${a[5]&&!IOS?a[5]:PS(a[3],a[4])}"><i style="background:${a[1]}">${a[0]}</i>${a[2]}</a>`).join('');
+
+// 준비물
+const pack=[['항공권 이티켓',1],['여권'],['위안화 환전'],['해외결제 카드'],['로밍 유심',1],['입국신고 QR 캡처'],['알리페이 가입 · 카드 등록'],['보조배터리 (기내 휴대)'],['경량 패딩 · 목도리'],['접이식 우산'],['세면도구 · 선크림'],['상비약'],['마스크 · 물티슈'],['운동화 · 슬리퍼'],['텀블러'],['기내용 가습마스크',1]];
+const PK='sh_pack_v2';let st={};try{st=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
+$('packlist').innerHTML=pack.map((p,i)=>`<label class="${st[i]?'done':''}"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}>${p[0]}${p[1]?'<span class="prov">여행사 제공</span>':''}</label>`).join('');
+$('packlist').onchange=e=>{st[e.target.dataset.i]=e.target.checked;try{localStorage.setItem(PK,JSON.stringify(st))}catch(err){}e.target.parentNode.classList.toggle('done',e.target.checked)};
+
+// 회화
+const AUD={"不好意思":"e81fdd38","不是":"046f5a05","不用了，谢谢":"99e6944f","不要放黄瓜":"8b93db57","不要辣":"d89de70e","不要香菜":"6c3322ba","两位":"5c96c6ef","买单":"554003c7","你好":"7eca689f","便宜一点":"98e356c2","再来一杯":"24562a9a","再来一碗米饭":"6bb4fdab","别碰我":"a0b06380","可以充电吗?":"48e5adbf","可以寄存吗?":"ca6b682a","可以帮我拍照吗?":"d669ac03","可以用支付宝吗?":"f7af1931","可以试穿吗?":"94431f38","地铁站在哪里?":"4ee06c7f","多少钱?":"c6cbdd35","大一点 / 小一点":"4931739d","太贵了":"f48b8a61","女生免费吗?":"43c98acd","好的":"375ec885","干杯!":"5a2c1baa","很可爱":"c78cc3f8","很好吃":"ab4458e7","很好喝":"bbe8c746","很帅":"96cc0311","微辣":"e3dd8b02","我不会说中文":"d7585032","我不舒服":"1fad4134","我中文不太好":"83c6aab4","我只是看看":"d56f8fe5","我和朋友一起来的":"6d8de1e2","我对花生过敏":"1d62f055","我是韩国人":"d92e3c1b","我有男朋友":"1ed08088","我没听懂":"bf2c359d","我的手机丢了":"18e30d80","我的护照丢了":"fb7a30f0","我要去医院":"435e64db","我要这个":"3dc01131","是":"0a60ac8f","是 / 不是":"b551a477","最受欢迎的是什么?":"9a4aa0ee","有WiFi吗?":"d9218428","有别的颜色吗?":"8d7c4b08","来一瓶啤酒":"5289f0f0","没关系":"ac85b378","洗手间在哪里?":"24d07d0c","真的吗?":"354ea8c1","要多长时间?":"0538ded4","请叫警察":"edced560","请在这里停":"3db9cb20","请带我去这个地址":"3bbf3197","请帮帮我":"30937c56","请帮我叫车":"d9d6f636","请开一下后备箱":"69cdbc70","请打包":"4f35e1e6","请打表":"c7bdbf19","请推荐一下":"b49ae277","请给我":"3f9672b6","请给我冰块":"09884246","请给我冰水":"7a79108f","请给我小碗":"29d38085","请给我小票":"98b4fa32","请给我水":"4458008c","请给我菜单":"3bfad5d0","请给我袋子":"3e54490c","请说慢一点":"e1b711ce","谢谢":"a34490b5","这个辣吗?":"eaba7351","这首歌叫什么?":"cef11228","里面有黄瓜吗?":"a3a4e68a","门票多少钱?":"608dd64b"};let aud=null;
+const PH={'일상':[['안녕하세요','你好','니하오'],['고맙습니다','谢谢','씨에씨에'],['죄송해요','不好意思','뿌하오이쓰'],['괜찮아요','没关系','메이꽌시'],['네 / 아니요','是 / 不是','스 / 부스'],['한국 사람이에요','我是韩国人','워 스 한궈런'],['중국어 못해요','我不会说中文','워 부후이 슈어 쭝원'],['천천히 말해주세요','请说慢一点','칭 슈어 만 이디엔'],['화장실 어디예요?','洗手间在哪里?','시셔우지엔 짜이 나리'],['사진 찍어주실 수 있어요?','可以帮我拍照吗?','커이 빵 워 파이짜오 마'],['와이파이 있어요?','有WiFi吗?','여우 와이파이 마'],['충전할 수 있어요?','可以充电吗?','커이 충디엔 마']],
+'식당':[['두 명이요','两位','량 웨이'],['메뉴판 주세요','请给我菜单','칭 게이 워 차이딴'],['메뉴 추천해주세요','请推荐一下','칭 투이지엔 이샤'],['제일 인기 있는 게 뭐예요?','最受欢迎的是什么?','쭈이 셔우 환잉 더 스 션머'],['이거 주세요','我要这个','워 야오 쩌거'],['오이 들어 있나요?','里面有黄瓜吗?','리미엔 여우 황과 마'],['오이 빼주세요','不要放黄瓜','부야오 팡 황과'],['고수 빼주세요','不要香菜','부야오 샹차이'],['안 맵게 해주세요','不要辣','부야오 라'],['조금만 맵게요','微辣','웨이 라'],['이거 매워요?','这个辣吗?','쩌거 라 마'],['땅콩 알레르기 있어요','我对花生过敏','워 뚜이 화셩 꿔민'],['얼음물 주세요','请给我冰水','칭 게이 워 삥슈이'],['앞접시 주세요','请给我小碗','칭 게이 워 샤오완'],['밥 한 공기 더요','再来一碗米饭','짜이 라이 이완 미판'],['포장해주세요','请打包','칭 다빠오'],['계산할게요','买单','마이딴'],['알리페이 돼요?','可以用支付宝吗?','커이 융 즈푸바오 마'],['맛있어요','很好吃','헌 하오츠']],
+'쇼핑':[['얼마예요?','多少钱?','뚜어샤오 치엔'],['너무 비싸요','太贵了','타이 꾸이 러'],['깎아주세요','便宜一点','피엔이 이디엔'],['입어봐도 돼요?','可以试穿吗?','커이 스촨 마'],['다른 색 있어요?','有别的颜色吗?','여우 비에더 옌써 마'],['더 큰 / 작은 사이즈요','大一点 / 小一点','따 이디엔 / 샤오 이디엔'],['구경만 할게요','我只是看看','워 즈스 칸칸'],['이걸로 할게요','我要这个','워 야오 쩌거'],['봉투 주세요','请给我袋子','칭 게이 워 따이즈'],['영수증 주세요','请给我小票','칭 게이 워 샤오퍄오']],
+'택시':[['이 주소로 가주세요','请带我去这个地址','칭 따이 워 취 쩌거 띠즈'],['여기서 세워주세요','请在这里停','칭 짜이 쩌리 팅'],['얼마나 걸려요?','要多长时间?','야오 뚜어창 스지엔'],['미터기 켜주세요','请打表','칭 다뱌오'],['트렁크 열어주세요','请开一下后备箱','칭 카이 이샤 허우뻬이샹'],['지하철역 어디예요?','地铁站在哪里?','띠티에짠 짜이 나리']],
+'클럽 · 술':[['네','是','스'],['아니요','不是','부스'],['좋아요','好的','하오더'],['주세요','请给我','칭 게이 워'],['맛있어요 (술 · 음료)','很好喝','헌 하오허'],['귀여워요','很可爱','헌 커아이'],['잘생겼어요','很帅','헌 슈아이'],['정말요?','真的吗?','쩐더 마'],['중국어 잘 못해요','我中文不太好','워 쭝원 부타이 하오'],['이해 못 했어요','我没听懂','워 메이 팅동'],['입장료 얼마예요?','门票多少钱?','먼퍄오 뚜어샤오 치엔'],['여자는 무료예요?','女生免费吗?','뉘셩 미엔페이 마'],['짐 맡길 수 있어요?','可以寄存吗?','커이 지춘 마'],['맥주 한 병 주세요','来一瓶啤酒','라이 이핑 피지우'],['같은 걸로 한 잔 더요','再来一杯','짜이 라이 이뻬이'],['얼음 주세요','请给我冰块','칭 게이 워 삥콰이'],['물 주세요','请给我水','칭 게이 워 슈이'],['건배!','干杯!','깐뻬이'],['이 노래 뭐예요?','这首歌叫什么?','쩌 셔우 꺼 쟈오 션머'],['친구랑 같이 왔어요','我和朋友一起来的','워 허 펑여우 이치 라이 더'],['괜찮아요, 됐어요','不用了，谢谢','부융 러 씨에씨에'],['만지지 마세요','别碰我','비에 펑 워'],['남자친구 있어요','我有男朋友','워 여우 난펑여우'],['택시 불러주세요','请帮我叫车','칭 빵 워 쟈오 처']],
+'위급':[['도와주세요','请帮帮我','칭 빵빵 워'],['몸이 아파요','我不舒服','워 뿌 슈푸'],['병원에 가야 해요','我要去医院','워 야오 취 이위엔'],['여권을 잃어버렸어요','我的护照丢了','워 더 후짜오 띠우 러'],['휴대폰을 잃어버렸어요','我的手机丢了','워 더 셔우지 띠우 러'],['경찰 불러주세요','请叫警察','칭 쟈오 징차']]};
+if(MODE!=='free'){delete PH['클럽 · 술'];PH['식당']=PH['식당'].filter(p=>!p[0].includes('오이'))}
+{let pc=Object.keys(PH)[0];const dp=()=>{$('phc').innerHTML=Object.keys(PH).map(k=>`<button type="button" class="chip${k===pc?' on':''}" data-pc="${k}">${k}</button>`).join('');
+ $('phr').innerHTML=PH[pc].map(p=>`<li><button type="button" class="say" data-say="${p[1]}" aria-label="${p[0]} 듣기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.500a5 5 0 0 1 0 7"/></svg></button><span class="k">${p[0]}</span><span class="c">${p[1]}</span><span class="p">${p[2]}</span></li>`).join('');$('phr').scrollTop=0};
+ $('phr').onclick=e=>{const a=e.target.closest('[data-say]');if(!a)return;const f=AUD[a.dataset.say],tts=()=>{try{const S=window.speechSynthesis,u=new SpeechSynthesisUtterance(a.dataset.say);u.lang='zh-CN';u.rate=.85;S.cancel();S.speak(u)}catch(_){}};
+  if(!f)return tts();const go=()=>{try{if(aud)aud.pause();aud=new Audio('data:audio/mpeg;base64,'+AUDB[f]);aud.play().catch(tts)}catch(_){tts()}};
+  if(window.AUDB)go();else{const sc=document.createElement('script');sc.src='../haemuntam/lib/aud.js';sc.onload=go;sc.onerror=tts;document.head.appendChild(sc)}};try{speechSynthesis.getVoices()}catch(_){}
+ $('phc').onclick=e=>{const b=e.target.closest('[data-pc]');if(b){pc=b.dataset.pc;dp()}};dp()}
+}
+</script>
+</body>
+</html>
