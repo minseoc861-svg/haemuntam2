@@ -90,6 +90,7 @@ button:active,.tap:active{transform:scale(.96)}
 .nlist li{background:var(--card);border:1.5px solid var(--line);border-radius:12px}.nlist a.go2{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:6px;text-decoration:none;color:inherit}
 .nlist img,.nlist .noimg{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--soft)}
 .nlist b{display:block;font-size:15px;font-weight:600}.nlist small{color:var(--mute);font-size:12px}.nlist .tag{color:var(--red);font-size:12px;font-weight:600}
+.lkb{align-self:center;font-size:13px;font-weight:600;padding:8px 12px;border:1.5px solid var(--line);border-radius:99px;color:var(--red);text-decoration:none;white-space:nowrap}
 .nlist .go{font-size:13px;padding:8px 10px;border:1.5px solid var(--line);border-radius:99px}
 .hint{display:inline-block;margin-top:4px;font-size:12px;color:var(--red);font-weight:600}
 .sheet h3{font-size:19px;margin-bottom:6px}
@@ -284,6 +285,8 @@ nav button.on svg{transform:translateY(-2px) scale(1.12)}
     </div>
     <label class="f" for="f-place">장소</label>
     <div class="two" style="grid-template-columns:minmax(0,1fr) auto"><select id="f-place" class="in"></select><button type="button" class="btn g" id="f-pick">지도에서 찍기</button></div>
+    <label class="f" for="f-link">위치 링크</label>
+    <input id="f-link" class="in" type="text" inputmode="url" autocapitalize="off" placeholder="https:// 지도 링크 붙여넣기">
     <label class="f" for="f-memo">메모</label>
     <textarea id="f-memo" class="in"></textarea>
     <div class="row">
@@ -403,9 +406,10 @@ function draw(){
  $('list').innerHTML=di.length?di.map((t,i)=>{const L=loc(t),ph=photo(t),num=L?++n:0,p=t.place&&P[t.place];
   return `<li class="it" style="--i:${i}">${ph?`<img class="ph" src="../haemuntam/img/${ph}.jpg" alt="" loading="lazy">`:`<div class="ph">${ICON[/점심|저녁|식사|맛집/.test(t.title)?'food':'clock']}</div>`}
   <button class="body" data-edit="${esc(t.id)}" aria-label="${esc(t.title)} 수정"><span class="tm">${esc(t.time||'시간 미정')}</span><h4>${esc(t.title)}</h4>${t.memo?`<span class="memo">${esc(t.memo)}</span>`:''}${L&&L.x&&t.place!=='pvg'&&nearOf(L).length?`<span class="hint">근처 추천 ${nearOf(L).length}</span>`:''}</button>
-  ${L&&L.x?`<a class="mini tap" href="${mk(L.x,L.y,L.c||t.title,p&&p.g)}" aria-label="가오더 지도에서 열기">${mini(L.x,L.y,L.v,num)}</a>`:'<span></span>'}</li>`}).join('')
+  ${L&&L.x?`<a class="mini tap" href="${lk(t)||mk(L.x,L.y,L.c||t.title,p&&p.g)}" aria-label="지도에서 열기">${mini(L.x,L.y,L.v,num)}</a>`:lk(t)?`<a class="lkb" href="${lk(t)}">위치</a>`:'<span></span>'}</li>`}).join('')
   :`<li class="empty">아직 일정이 없어</li>`;
 }
+const lk=t=>/^https:\/\/\S+$/i.test(t.link||'')?esc(t.link):'';
 function nearOf(L){const seen={};return SP.filter(p=>MODE==='free'||!/night|drink/.test(p[0])).map(p=>({p,d:km(L.x,L.y,p[4],p[5])})).filter(o=>o.d<=1.6&&!seen[o.p[1]]&&(seen[o.p[1]]=1)).sort((a,b)=>a.d-b.d).slice(0,10)}
 let nearId=null;
 function openNear(t,L){nearId=t.id;const CN=Object.fromEntries(CATS);const N=nearOf(L);$('n-title').textContent=t.title;$('n-sub').textContent=N.length?'여기서 가까운 순이야':'근처 추천이 아직 없어';
@@ -420,7 +424,7 @@ $('f-day').innerHTML=DAYS.map((d,i)=>`<option value="${i+1}">${i+1}일차 · ${+
 $('f-place').innerHTML='<option value="">없음</option>'+Object.entries(P).map(([k,p])=>`<option value="${k}">${esc(p.k)}</option>`).join('')+'<option value="_pick">지도에서 찍은 위치</option>';
 function openForm(id){editId=id||null;picked=null;const t=items.find(x=>x.id===id)||{day:day+1};
  $('ftitle').textContent=id?'일정 수정':'일정 추가';$('f-day').value=t.day;$('f-time').value=t.time||'';$('f-title').value=t.title||'';
- $('f-memo').value=t.memo||'';if(t.lng){picked={lng:t.lng,lat:t.lat};$('f-place').value='_pick'}else $('f-place').value=t.place||'';
+ $('f-memo').value=t.memo||'';$('f-link').value=t.link||'';if(t.lng){picked={lng:t.lng,lat:t.lat};$('f-place').value='_pick'}else $('f-place').value=t.place||'';
  $('f-del').hidden=!id;$('f-del').dataset.sure='';$('f-del').textContent='삭제';$('f-err').textContent='';$('sheet').hidden=false}
 function closeForm(){$('sheet').hidden=true}
 $('addbtn').onclick=()=>openForm();
@@ -431,8 +435,8 @@ $('map').addEventListener('click',e=>{if(!picking)return;const r=$('map').getBou
  const kx=W/(B.x1-B.x0),ky=kx/CO;picked={lng:(B.x0+B.x1)/2+(px-W/2)/kx,lat:(B.y0+B.y1)/2-(py-H/2)/ky};picking=false;$('pickhint').hidden=true;document.body.classList.remove('picking');
  $('f-place').value='_pick';$('sheet').hidden=false});
 $('form').onsubmit=async e=>{e.preventDefault();
- const pv=$('f-place').value,t={day:+$('f-day').value,time:$('f-time').value,title:$('f-title').value.trim(),memo:$('f-memo').value.trim(),place:pv&&pv!=='_pick'?pv:null,lng:null,lat:null};
- if(!t.title)return;if(pv==='_pick'){if(!picked){$('f-err').textContent='"지도에서 찍기"로 위치를 먼저 골라줘.';return}t.lng=+picked.lng.toFixed(5);t.lat=+picked.lat.toFixed(5)}
+ const pv=$('f-place').value,t={day:+$('f-day').value,time:$('f-time').value,title:$('f-title').value.trim(),memo:$('f-memo').value.trim(),link:$('f-link').value.trim(),place:pv&&pv!=='_pick'?pv:null,lng:null,lat:null};
+ if(!t.title)return;if(t.link&&!/^https:\/\/\S+$/i.test(t.link)){const m=t.link.match(/https:\/\/\S+/i);if(m)t.link=m[0];else{$('f-err').textContent='위치 링크는 https:// 로 시작하는 주소만 돼.';return}}if(pv==='_pick'){if(!picked){$('f-err').textContent='"지도에서 찍기"로 위치를 먼저 골라줘.';return}t.lng=+picked.lng.toFixed(5);t.lat=+picked.lat.toFixed(5)}
  const id=editId||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
  await save(id,t);closeForm();setDay(t.day-1)};
 $('f-del').onclick=async()=>{if(!editId)return;if($('f-del').dataset.sure!=='1'){$('f-del').dataset.sure='1';$('f-del').textContent='한 번 더 누르면 삭제';return}
